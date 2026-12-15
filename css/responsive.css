@@ -6,6 +6,9 @@
   #content{grid-template-columns:minmax(0,1fr) 280px;gap:36px}
 }
 @media (max-width: 980px){
+  .hero-inner{grid-template-columns:1fr;gap:28px;padding:40px 28px 36px 28px}
+  .hero-media{order:-1}
+  .hero-photo-frame{aspect-ratio:16/9}
   #content{grid-template-columns:1fr;gap:24px}
   #sidebar{
     order:2;
@@ -22,6 +25,8 @@
   .footer-cols{gap:40px}
 }
 @media (max-width: 720px){
+  .hero-inner{padding:28px 20px 28px 20px;gap:22px}
+  .hero-photo-frame{aspect-ratio:4/3}
   .header-inner{padding:14px 20px;flex-wrap:wrap;gap:14px}
   .header-nav{width:100%;justify-content:space-between;gap:16px;flex-wrap:wrap}
   .cartbar{border-left:0;padding-left:0;margin-left:0;width:100%}
