@@ -3,70 +3,104 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ครัวหน้าบ้าน - ของสด ของใช้ ส่งทุกเช้า</title>
+  <title>ครัวหน้าบ้าน — ของสด ของใช้ ส่งทุกเช้า</title>
+  <meta name="description" content="ร้านของสด ของแห้ง เครื่องดื่ม และของใช้ในบ้าน ส่งถึงบ้านรอบเช้าและรอบบ่าย">
   <link rel="icon" href="images/shop.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
-  <div id="header">
-    <div class="logo">
-      <div class="brand">ครัวหน้าบ้าน</div>
-      <div class="tagline">ของสด ของใช้ ส่งทุกเช้า</div>
+  <header id="header">
+    <div class="header-inner">
+      <a class="logo" href="#" id="logoHome" aria-label="ครัวหน้าบ้าน หน้าแรก">
+        <span class="brand-mark">ครัว</span>
+        <span class="brand-name">
+          <strong>ครัวหน้าบ้าน</strong>
+          <small class="tagline">ของสด · ของใช้ · ส่งทุกเช้า</small>
+        </span>
+      </a>
+      <div class="header-right">
+        <div class="toplinks" id="toplinks"></div>
+        <div class="cartbar" id="cartbar"></div>
+      </div>
     </div>
-    <div class="toplinks" id="toplinks"></div>
-    <div class="cartbar" id="cartbar"></div>
-  </div>
+  </header>
 
-  <div id="menu">
-    <ul id="menuList">
-      <li><a href="#" data-nav="home" class="active">หน้าแรก</a></li>
-      <li><a href="#" data-nav="cat" data-cat="ของสด">ของสด</a></li>
-      <li><a href="#" data-nav="cat" data-cat="ของแห้ง">ของแห้ง</a></li>
-      <li><a href="#" data-nav="cat" data-cat="เครื่องดื่ม">เครื่องดื่ม</a></li>
-      <li><a href="#" data-nav="cat" data-cat="ของใช้ในบ้าน">ของใช้ในบ้าน</a></li>
-      <li><a href="#" data-nav="contact">ติดต่อร้าน</a></li>
-    </ul>
-  </div>
+  <nav id="menu" aria-label="หมวดหมู่หลัก">
+    <div class="menu-inner">
+      <ul id="menuList">
+        <li><a href="#" data-nav="home" class="active">หน้าแรก</a></li>
+        <li><a href="#" data-nav="cat" data-cat="ของสด">ของสด</a></li>
+        <li><a href="#" data-nav="cat" data-cat="ของแห้ง">ของแห้ง</a></li>
+        <li><a href="#" data-nav="cat" data-cat="เครื่องดื่ม">เครื่องดื่ม</a></li>
+        <li><a href="#" data-nav="cat" data-cat="ของใช้ในบ้าน">ของใช้ในบ้าน</a></li>
+        <li><a href="#" data-nav="contact">ติดต่อร้าน</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <section class="hero-banner" aria-label="แนะนำร้าน">
+    <div class="hero-inner">
+      <p class="hero-eyebrow">ตลาดเล็ก ๆ ส่งถึงหน้าบ้านคุณ</p>
+      <h1 class="hero-title">ของสดดี มีคุณภาพ<br><span>จัดส่งทุกเช้า</span></h1>
+      <p class="hero-lead">เลือกของสด ของแห้ง เครื่องดื่ม และของใช้ในบ้าน ในที่เดียว สั่งง่าย ส่งรอบเช้าและรอบบ่าย</p>
+      <div class="hero-pills">
+        <span class="pill">ส่งฟรีเมื่อครบ 300 บาท</span>
+        <span class="pill">คัดของสดทุกเช้า</span>
+        <span class="pill">ชำระปลายทาง</span>
+      </div>
+    </div>
+  </section>
 
   <div id="wrapper">
     <div id="content">
-      <div id="sidebar">
+      <aside id="sidebar">
         <div class="sidebox">
           <h3>หมวดสินค้า</h3>
           <div class="inner">
             <ul id="categoryList"></ul>
           </div>
         </div>
-        <div class="sidebox">
+        <div class="sidebox sidebox-cart">
           <h3>ตะกร้าสินค้า</h3>
           <div class="inner" id="cartBox"></div>
         </div>
         <div class="sidebox">
           <h3>บริการของเรา</h3>
           <div class="inner">
-            <ul>
+            <ul class="info-links">
               <li><a href="#" id="infoDelivery">รอบจัดส่ง</a></li>
               <li><a href="#" id="infoPayment">วิธีชำระเงิน</a></li>
               <li><a href="#" id="infoContact">ติดต่อเรา</a></li>
             </ul>
-            <div id="infoText" style="margin-top:8px;font-size:11px;color:#666;line-height:1.7;"></div>
+            <div id="infoText" class="info-text"></div>
           </div>
         </div>
-      </div>
+      </aside>
 
-      <div id="main">
+      <main id="main">
         <div id="app"></div>
-      </div>
-      <div class="clear"></div>
+      </main>
     </div>
   </div>
 
-  <div id="footer">
-    <div class="copy">&copy; 2026 ครัวหน้าบ้าน - ของสด ของใช้ ส่งทุกเช้า</div>
-    <div>โทร 089-000-0000 | Line: @kruanabaan | เปิดรับออเดอร์ทุกวัน 06:00 - 18:00 น.</div>
-    <div>ส่งรอบเช้า 08:00-10:00 น. และรอบบ่าย 14:00-16:00 น.</div>
-  </div>
+  <footer id="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <strong>ครัวหน้าบ้าน</strong>
+        <p>ของสด ของใช้ ส่งทุกเช้า</p>
+      </div>
+      <div class="footer-info">
+        <p>โทร 089-000-0000 · Line: @kruanabaan</p>
+        <p>เปิดรับออเดอร์ทุกวัน 06:00 – 18:00 น.</p>
+        <p>ส่งรอบเช้า 08:00–10:00 น. และรอบบ่าย 14:00–16:00 น.</p>
+      </div>
+      <div class="footer-copy">&copy; 2026 ครัวหน้าบ้าน</div>
+    </div>
+  </footer>
 
 <script>
 /* =========================
@@ -694,6 +728,10 @@ class ShopController {
       this.sessionModel.logout();
       this.render();
     });
+
+    // Logo home
+    const logoHome = document.getElementById('logoHome');
+    if (logoHome) logoHome.addEventListener('click', (e) => { e.preventDefault(); this.filterModel.reset(); this.routeModel.goList(); });
 
     // Menu nav
     document.querySelectorAll('#menuList a[data-nav]').forEach(a => {
