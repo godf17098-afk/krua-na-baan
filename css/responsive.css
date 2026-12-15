@@ -1,0 +1,226 @@
+/* ==========================================
+   responsive.css
+   ทำให้เว็บ "ครัวหน้าบ้าน" รองรับมือถือ/แท็บเล็ต
+   แยกไฟล์ไว้เพื่อแก้ไขง่าย (โหลดหลัง style.css)
+   ========================================== */
+
+/* ---------- พื้นฐาน: ให้กล่องหลักยืดหยุ่น ---------- */
+#header,
+#menu,
+#wrapper,
+#footer {
+  width: 100%;
+  max-width: 1000px;
+}
+
+#wrapper {
+  max-width: 900px;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* กันตาราง/เนื้อหาล้น */
+#main,
+#sidebar,
+.item,
+.detail-card,
+.auth-panel {
+  min-width: 0;
+}
+
+/* ---------- <= 1024px (แท็บเล็ต/จอเล็ก) ---------- */
+@media (max-width: 1024px) {
+  #header,
+  #menu,
+  #footer {
+    max-width: 100%;
+  }
+
+  #wrapper {
+    max-width: 100%;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  #main {
+    width: calc(100% - 223px);
+  }
+}
+
+/* ---------- <= 900px (แท็บเล็ตแนวตั้ง) ---------- */
+@media (max-width: 900px) {
+  /* header */
+  #header {
+    height: auto;
+    min-height: 130px;
+    padding: 16px 16px 12px 16px;
+  }
+  #header .logo {
+    position: static;
+    margin-bottom: 10px;
+  }
+  #header .toplinks {
+    position: static;
+    text-align: left;
+    margin-bottom: 6px;
+  }
+  #header .cartbar {
+    position: static;
+  }
+
+  /* เมนู */
+  #menu ul {
+    padding: 6px 10px;
+    gap: 4px;
+  }
+  #menu li a {
+    width: auto;
+    padding: 0 14px;
+    height: 40px;
+    line-height: 40px;
+  }
+
+  /* เลย์เอาต์หลัก: เรียงลง */
+  #sidebar {
+    width: 100%;
+    float: none;
+    padding: 0 10px;
+    margin-bottom: 10px;
+  }
+  #main {
+    width: 100%;
+    float: none;
+    padding: 0 10px;
+  }
+
+  /* รายละเอียดสินค้า */
+  .detail-thumb {
+    width: 180px;
+    height: 170px;
+    font-size: 84px;
+    margin-right: 16px;
+  }
+
+  /* ฟอร์มชำระเงิน */
+  .checkout .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- <= 700px (มือถือแนวนอน/แท็บเล็ตเล็ก) ---------- */
+@media (max-width: 700px) {
+  .page-head {
+    height: auto;
+    min-height: 70px;
+    padding: 14px 14px;
+  }
+  .page-head .count {
+    position: static;
+    display: block;
+    margin-top: 6px;
+  }
+
+  /* กริดสินค้า 2 คอลัมน์ */
+  #items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .item {
+    float: none;
+    width: calc(50% - 6px);
+    height: auto;
+    min-height: 250px;
+    margin: 0;
+    background-size: 100% 100%;
+  }
+  .item .actions {
+    position: static;
+    margin-top: 10px;
+  }
+
+  /* รายละเอียดสินค้า */
+  .detail-thumb {
+    float: none;
+    width: 100%;
+    max-width: 260px;
+    height: 200px;
+    margin: 0 auto 16px auto;
+  }
+  .detail-info {
+    overflow: visible;
+  }
+
+  /* login */
+  .auth-wrap {
+    max-width: 100%;
+  }
+}
+
+/* ---------- <= 480px (มือถือ) ---------- */
+@media (max-width: 480px) {
+  body {
+    font-size: 14px;
+  }
+
+  #header .logo .brand {
+    font-size: 28px;
+  }
+  #header .logo .tagline {
+    font-size: 12px;
+  }
+
+  #menu ul {
+    padding: 6px;
+  }
+  #menu li {
+    flex: 1 1 45%;
+  }
+  #menu li a {
+    width: 100%;
+    padding: 0 6px;
+    font-size: 12px;
+  }
+
+  /* กริดสินค้า 1 คอลัมน์ */
+  .item {
+    width: 100%;
+    min-height: 0;
+  }
+  .item .thumb {
+    height: 130px;
+    font-size: 64px;
+  }
+
+  .searchbar {
+    flex-wrap: wrap;
+  }
+  .searchbar input[type="text"] {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+  .searchbar button {
+    flex: 1;
+  }
+
+  .detail-info h2 {
+    font-size: 20px;
+  }
+  .detail-info .dprice {
+    font-size: 22px;
+  }
+
+  .checkout {
+    padding: 12px;
+  }
+
+  #footer {
+    padding: 20px 14px 24px 14px;
+  }
+}
+
+/* ---------- ปรับแต่งเพิ่มเติมได้ที่นี่ ---------- */
+/* ตัวอย่าง: เปลี่ยนจุด breakpoint หรือปรับขนาดการ์ดสินค้า */
