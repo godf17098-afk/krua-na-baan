@@ -3,45 +3,64 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>เข้าสู่ระบบ - ครัวหน้าบ้าน</title>
+  <title>เข้าสู่ระบบ — ครัวหน้าบ้าน</title>
   <link rel="icon" href="images/shop.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body class="page_login">
-  <div id="header">
-    <div class="logo">
-      <div class="brand">ครัวหน้าบ้าน</div>
-      <div class="tagline">ของสด ของใช้ ส่งทุกเช้า</div>
+  <header id="header">
+    <div class="header-inner">
+      <a class="logo" href="index.html" aria-label="ครัวหน้าบ้าน หน้าแรก">
+        <span class="brand-mark">ครัว</span>
+        <span class="brand-name">
+          <strong>ครัวหน้าบ้าน</strong>
+          <small class="tagline">ของสด · ของใช้ · ส่งทุกเช้า</small>
+        </span>
+      </a>
+      <div class="header-right">
+        <div class="toplinks"><a href="index.html" class="back-link">← กลับหน้าร้าน</a></div>
+        <div class="cartbar" id="cartbar">บัญชีผู้ใช้</div>
+      </div>
     </div>
-    <div class="toplinks">
-      <a href="index.html">กลับหน้าร้าน</a>
-    </div>
-    <div class="cartbar" id="cartbar">ยินดีต้อนรับ</div>
-  </div>
+  </header>
 
   <div id="menu" aria-hidden="true">
-    <ul><li><a href="index.html">หน้าแรก</a></li></ul>
+    <div class="menu-inner">
+      <ul><li><a href="index.html">หน้าแรก</a></li></ul>
+    </div>
   </div>
 
   <div id="wrapper">
     <div id="content">
       <div id="sidebar"></div>
-      <div id="main">
-        <div class="page-head">
-          <h1>บัญชีผู้ใช้</h1>
-          <p>เข้าสู่ระบบหรือสมัครสมาชิกเพื่อสั่งซื้อสินค้า</p>
+      <main id="main">
+        <div class="auth-page-head">
+          <p class="eyebrow">ยินดีต้อนรับ</p>
+          <h1>เข้าสู่ระบบ</h1>
+          <p class="lead">เข้าสู่ระบบหรือสมัครสมาชิกเพื่อสั่งซื้อของสดจากครัวหน้าบ้าน</p>
         </div>
         <div id="app"></div>
-      </div>
-      <div class="clear"></div>
+      </main>
     </div>
   </div>
 
-  <div id="footer">
-    <div class="copy">&copy; 2026 ครัวหน้าบ้าน - ของสด ของใช้ ส่งทุกเช้า</div>
-    <div>โทร 089-000-0000 | Line: @kruanabaan | เปิดรับออเดอร์ทุกวัน 06:00 - 18:00 น.</div>
-  </div>
+  <footer id="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <strong>ครัวหน้าบ้าน</strong>
+        <p>ของสด ของใช้ ส่งทุกเช้า</p>
+      </div>
+      <div class="footer-info">
+        <p>โทร 089-000-0000 · Line: @kruanabaan</p>
+        <p>เปิดรับออเดอร์ทุกวัน 06:00 – 18:00 น.</p>
+      </div>
+      <div class="footer-copy">&copy; 2026 ครัวหน้าบ้าน</div>
+    </div>
+  </footer>
 
 <script>
 /* =========================
