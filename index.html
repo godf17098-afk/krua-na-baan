@@ -3,36 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ครัวหน้าบ้าน — ของสด ของใช้ ส่งทุกเช้า</title>
-  <meta name="description" content="ร้านของสด ของแห้ง เครื่องดื่ม และของใช้ในบ้าน ส่งถึงบ้านรอบเช้าและรอบบ่าย">
+  <title>ครัวหน้าบ้าน — ของสด ส่งทุกเช้า</title>
+  <meta name="description" content="ของสด ของแห้ง เครื่องดื่ม และของใช้ในบ้าน ส่งถึงบ้าน">
   <link rel="icon" href="images/shop.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
   <header id="header">
     <div class="header-inner">
-      <a class="logo" href="#" id="logoHome" aria-label="ครัวหน้าบ้าน หน้าแรก">
-        <span class="brand-mark">ครัว</span>
-        <span class="brand-name">
-          <strong>ครัวหน้าบ้าน</strong>
-          <small class="tagline">ของสด · ของใช้ · ส่งทุกเช้า</small>
+      <a class="logo" href="#" id="logoHome" aria-label="ครัวหน้าบ้าน">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M3 10.5L12 3l9 7.5" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 9.8V21h13V9.8" stroke="currentColor" stroke-width="1.5"/><path d="M9.5 21v-5.5h5V21" stroke="currentColor" stroke-width="1.5"/></svg>
         </span>
+        <span class="brand-name"><strong>ครัวหน้าบ้าน</strong></span>
       </a>
-      <div class="header-right">
-        <div class="toplinks" id="toplinks"></div>
-        <div class="cartbar" id="cartbar"></div>
-      </div>
+      <nav class="header-nav" aria-label="เมนูบน">
+        <a href="#" data-nav-jump="shop">สินค้า</a>
+        <a href="#" data-nav-jump="contact">ติดต่อ</a>
+        <span class="toplinks" id="toplinks"></span>
+        <span class="cartbar" id="cartbar"></span>
+      </nav>
     </div>
   </header>
 
-  <nav id="menu" aria-label="หมวดหมู่หลัก">
+  <nav id="menu" aria-label="หมวดหมู่">
     <div class="menu-inner">
       <ul id="menuList">
-        <li><a href="#" data-nav="home" class="active">หน้าแรก</a></li>
+        <li><a href="#" data-nav="home" class="active">ทั้งหมด</a></li>
         <li><a href="#" data-nav="cat" data-cat="ของสด">ของสด</a></li>
         <li><a href="#" data-nav="cat" data-cat="ของแห้ง">ของแห้ง</a></li>
         <li><a href="#" data-nav="cat" data-cat="เครื่องดื่ม">เครื่องดื่ม</a></li>
@@ -42,21 +43,36 @@
     </div>
   </nav>
 
-  <section class="hero-banner" aria-label="แนะนำร้าน">
+  <section class="hero-banner">
     <div class="hero-inner">
-      <p class="hero-eyebrow">ตลาดเล็ก ๆ ส่งถึงหน้าบ้านคุณ</p>
-      <h1 class="hero-title">ของสดดี มีคุณภาพ<br><span>จัดส่งทุกเช้า</span></h1>
-      <p class="hero-lead">เลือกของสด ของแห้ง เครื่องดื่ม และของใช้ในบ้าน ในที่เดียว สั่งง่าย ส่งรอบเช้าและรอบบ่าย</p>
-      <div class="hero-pills">
-        <span class="pill">ส่งฟรีเมื่อครบ 300 บาท</span>
-        <span class="pill">คัดของสดทุกเช้า</span>
-        <span class="pill">ชำระปลายทาง</span>
+      <p class="hero-eyebrow">ของสดจากตลาด · ส่งถึงหน้าบ้านคุณ</p>
+      <h1 class="hero-title">ของดีทุกวัน<br><em>ส่งตรงถึงบ้าน</em></h1>
+      <p class="hero-lead">ครัวหน้าบ้านคัดของสด ของแห้ง เครื่องดื่ม และของใช้ในบ้าน ส่งรอบเช้าและรอบบ่าย ชำระปลายทางได้</p>
+      <div class="hero-actions">
+        <a class="hero-cta" href="#shopArea" id="heroShopBtn">เลือกซื้อสินค้า</a>
+        <div class="hero-note">
+          <span class="hero-note-dot"></span>
+          <span>ส่งฟรีเมื่อซื้อครบ 300 บาท</span>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-num">15+</span><span class="stat-label">รายการสินค้า</span></div>
+        <div class="stat"><span class="stat-num">2</span><span class="stat-label">รอบส่งต่อวัน</span></div>
+        <div class="stat"><span class="stat-num">25฿</span><span class="stat-label">ค่าส่งทั่วพื้นที่</span></div>
       </div>
     </div>
   </section>
 
   <div id="wrapper">
     <div id="content">
+      <main id="main">
+        <div class="section-label" id="shopArea">
+          <span class="section-kicker">สินค้า</span>
+          <span class="section-rule"></span>
+        </div>
+        <div id="app"></div>
+      </main>
+
       <aside id="sidebar">
         <div class="sidebox">
           <h3>หมวดสินค้า</h3>
@@ -65,11 +81,11 @@
           </div>
         </div>
         <div class="sidebox sidebox-cart">
-          <h3>ตะกร้าสินค้า</h3>
+          <h3>ตะกร้าของคุณ</h3>
           <div class="inner" id="cartBox"></div>
         </div>
         <div class="sidebox">
-          <h3>บริการของเรา</h3>
+          <h3>บริการ</h3>
           <div class="inner">
             <ul class="info-links">
               <li><a href="#" id="infoDelivery">รอบจัดส่ง</a></li>
@@ -80,28 +96,32 @@
           </div>
         </div>
       </aside>
-
-      <main id="main">
-        <div id="app"></div>
-      </main>
     </div>
   </div>
 
   <footer id="footer">
     <div class="footer-inner">
-      <div class="footer-brand">
-        <strong>ครัวหน้าบ้าน</strong>
-        <p>ของสด ของใช้ ส่งทุกเช้า</p>
+      <div class="footer-left">
+        <div class="footer-brand">
+          <strong>ครัวหน้าบ้าน</strong>
+          <p>ของสด ของใช้ ส่งทุกเช้า</p>
+        </div>
+        <p class="footer-copy">&copy; 2026 ครัวหน้าบ้าน</p>
       </div>
-      <div class="footer-info">
-        <p>โทร 089-000-0000 · Line: @kruanabaan</p>
-        <p>เปิดรับออเดอร์ทุกวัน 06:00 – 18:00 น.</p>
-        <p>ส่งรอบเช้า 08:00–10:00 น. และรอบบ่าย 14:00–16:00 น.</p>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <p class="footer-label">ติดต่อ</p>
+          <p>089-000-0000</p>
+          <p>Line: @kruanabaan</p>
+        </div>
+        <div class="footer-col">
+          <p class="footer-label">เวลา</p>
+          <p>รับออเดอร์ 06:00 – 18:00 น.</p>
+          <p>ส่ง 08:00–10:00 / 14:00–16:00</p>
+        </div>
       </div>
-      <div class="footer-copy">&copy; 2026 ครัวหน้าบ้าน</div>
     </div>
   </footer>
-
 <script>
 /* =========================
    Observable (pub/sub)
@@ -167,6 +187,21 @@ class ProductModel extends Observable {
     this.notify(this.getAll());
     return true;
   }
+
+  // โหลดสินค้าจากหลังบ้านเมื่อเปิด USE_API
+  async loadFromApi() {
+    if (!(window.ApiService && window.ApiService.isApiMode())) return;
+    try {
+      const data = await window.ApiService.getProducts();
+      const list = Array.isArray(data) ? data : (data.products || []);
+      if (Array.isArray(list) && list.length) {
+        this._products = list.map(p => ({ ...p }));
+        this.notify(this.getAll());
+      }
+    } catch (err) {
+      console.warn('โหลดสินค้าจาก API ไม่สำเร็จ ใช้ข้อมูลเดโมแทน', err);
+    }
+  }
 }
 /* =========================
    MODEL: CartModel
@@ -231,7 +266,7 @@ class CartModel extends Observable {
 
   canCheckout() { return this._items.length > 0; }
 
-  checkout(customer) {
+  async checkout(customer) {
     // customer: { name, phone, address, slot, note }
     if (this._items.length === 0) return { ok: false, error: 'ตะกร้าว่างเปล่า' };
     // validate stock
@@ -256,7 +291,31 @@ class CartModel extends Observable {
     const shipping = this.getShipping();
     const total = this.getTotal();
 
-    // deduct stock
+    // โหมดเชื่อมหลังบ้านจริง: ส่งออร์เดอร์ไปที่ API
+    if (window.ApiService && window.ApiService.isApiMode()) {
+      try {
+        const payload = {
+          customer: { name, phone, address, slot, note: (customer.note || '').trim() },
+          items: this._items.map(it => ({ id: it.id, qty: it.qty })),
+          subtotal, shipping, total
+        };
+        const data = await window.ApiService.createOrder(payload);
+        const orderId = data.orderId || data.id || ('YM' + String(Math.floor(1000 + Math.random() * 9000)));
+        this._lastOrder = {
+          orderId, name, phone, address, slot,
+          note: (customer.note || '').trim(),
+          items: orderItems, subtotal, shipping, total,
+          createdAt: new Date()
+        };
+        this._items = [];
+        this.notify();
+        return { ok: true, order: this._lastOrder };
+      } catch (err) {
+        return { ok: false, error: err.message || 'สั่งซื้อไม่สำเร็จ กรุณาลองใหม่' };
+      }
+    }
+
+    // โหมดเดโม: ตัดสต๊อกในหน้าเว็บ
     const deducted = this._productModel.deductStock(this._items.map(it => ({ id: it.id, qty: it.qty })));
     if (!deducted) return { ok: false, error: 'สต๊อกสินค้าเปลี่ยนแปลง กรุณาลองใหม่' };
 
@@ -709,8 +768,8 @@ class ShopController {
       this._checkoutError = '';
       this.routeModel.goCheckout();
     });
-    this.view.bind('confirmOrder', (data) => {
-      const result = this.cartModel.checkout(data);
+    this.view.bind('confirmOrder', async (data) => {
+      const result = await this.cartModel.checkout(data);
       if (result.ok) {
         this._checkoutError = '';
         this.routeModel.goSuccess();
@@ -732,6 +791,27 @@ class ShopController {
     // Logo home
     const logoHome = document.getElementById('logoHome');
     if (logoHome) logoHome.addEventListener('click', (e) => { e.preventDefault(); this.filterModel.reset(); this.routeModel.goList(); });
+
+    // Hero/shop jump
+    const heroShopBtn = document.getElementById('heroShopBtn');
+    if (heroShopBtn) heroShopBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      this.filterModel.reset();
+      this.routeModel.goList();
+      const target = document.getElementById('shopArea');
+      if (target) target.scrollIntoView({behavior:'smooth', block:'start'});
+    });
+    document.querySelectorAll('[data-nav-jump]').forEach(a => {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        const j = a.getAttribute('data-nav-jump');
+        if (j === 'contact') { this.routeModel.goContact(); }
+        else {
+          this.filterModel.reset(); this.routeModel.goList();
+          const t = document.getElementById('shopArea'); if (t) t.scrollIntoView({behavior:'smooth', block:'start'});
+        }
+      });
+    });
 
     // Menu nav
     document.querySelectorAll('#menuList a[data-nav]').forEach(a => {
@@ -757,6 +837,8 @@ class ShopController {
     this.sessionModel.subscribe(() => this.render());
 
     this.render();
+    // โหลดสินค้า from API ถ้าเปิดโหมดเชื่อมหลังบ้าน
+    this.productModel.loadFromApi();
   }
 
   render() {
