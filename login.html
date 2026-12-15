@@ -62,6 +62,7 @@
       </div>
     </div>
   </footer>
+  <div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
 <script>
 /* =========================
    Observable
@@ -180,6 +181,29 @@ class AuthView {
   bind(name, fn) { this.handlers[name] = fn; }
   _h(name, ...args) { if (typeof this.handlers[name] === 'function') return this.handlers[name](...args); }
 
+  showToast(message, duration = 2200) {
+    const wrap = document.getElementById('toastWrap');
+    if (!wrap) return;
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.innerHTML = '<span class="toast-msg"></span>';
+    t.querySelector('.toast-msg').textContent = message;
+    wrap.appendChild(t);
+    setTimeout(() => { t.classList.add('toast-hide'); t.addEventListener('animationend', () => t.remove(), { once: true }); }, duration);
+  }
+
+  _pwStrength(pw) {
+    const s = String(pw || '');
+    let score = 0;
+    if (s.length >= 6) score++;
+    if (s.length >= 10) score++;
+    if (/[A-Z]/.test(s) && /[a-z]/.test(s) || /[0-9]/.test(s) && /[a-zA-Zก-ฮ]/.test(s)) score++;
+    if (/[^A-Za-z0-9ก-ฮ\s]/.test(s) && s.length >= 8) score++;
+    if (!s) score = 0;
+    return Math.min(4, score);
+  }
+  _pwLabel(score) { return ['', 'อ่อน', 'พอใช้', 'ดี', 'แข็งแรง'][score] || ''; }
+
   render(model) {
     const mode = model.getMode();
     const error = model.getError();
@@ -196,15 +220,16 @@ class AuthView {
     if (success) html += '<div class="msg ok">' + this._esc(success) + '</div>';
 
     if (mode === 'login') {
-      html += '<div class="form-row"><label>อีเมล</label><input type="email" id="loginEmail" placeholder="example@mail.com"></div>';
-      html += '<div class="form-row"><label>รหัสผ่าน</label><input type="password" id="loginPassword" placeholder="รหัสผ่าน"></div>';
+      html += '<div class="form-row"><label for="loginEmail">อีเมล</label><input type="email" id="loginEmail" placeholder="example@mail.com" autocomplete="email"><span class="field-error" id="errLoginEmail"></span></div>';
+      html += '<div class="form-row"><label for="loginPassword">รหัสผ่าน</label><input type="password" id="loginPassword" placeholder="รหัสผ่าน" autocomplete="current-password"><span class="field-error" id="errLoginPassword"></span></div>';
       html += '<button class="btn-submit" id="loginBtn">เข้าสู่ระบบ</button>';
       html += '<div class="hint">ยังไม่มีบัญชี? กดแท็บ "สมัครสมาชิก" ด้านบน</div>';
     } else {
-      html += '<div class="form-row"><label>ชื่อ-นามสกุล</label><input type="text" id="regName" placeholder="ชื่อที่ใช้รับสินค้า"></div>';
-      html += '<div class="form-row"><label>อีเมล</label><input type="email" id="regEmail" placeholder="example@mail.com"></div>';
-      html += '<div class="form-row"><label>รหัสผ่าน (อย่างน้อย 6 ตัว)</label><input type="password" id="regPassword" placeholder="รหัสผ่าน"></div>';
-      html += '<div class="form-row"><label>ยืนยันรหัสผ่าน</label><input type="password" id="regPassword2" placeholder="กรอกรหัสผ่านอีกครั้ง"></div>';
+      html += '<div class="form-row"><label for="regName">ชื่อ-นามสกุล</label><input type="text" id="regName" placeholder="ชื่อที่ใช้รับสินค้า" autocomplete="name"><span class="field-error" id="errRegName"></span></div>';
+      html += '<div class="form-row"><label for="regEmail">อีเมล</label><input type="email" id="regEmail" placeholder="example@mail.com" autocomplete="email"><span class="field-error" id="errRegEmail"></span></div>';
+      html += '<div class="form-row"><label for="regPassword">รหัสผ่าน (อย่างน้อย 6 ตัว)</label><input type="password" id="regPassword" placeholder="รหัสผ่าน" autocomplete="new-password"><span class="field-error" id="errRegPassword"></span>';
+      html += '<div class="pw-strength" aria-live="polite"><div class="pw-bars"><div class="pw-bar" id="pwBar1"></div><div class="pw-bar" id="pwBar2"></div><div class="pw-bar" id="pwBar3"></div><div class="pw-bar" id="pwBar4"></div></div><div class="pw-strength-label" id="pwStrengthLabel">ความแข็งแรงของรหัสผ่าน</div></div></div>';
+      html += '<div class="form-row"><label for="regPassword2">ยืนยันรหัสผ่าน</label><input type="password" id="regPassword2" placeholder="กรอกรหัสผ่านอีกครั้ง" autocomplete="new-password"><span class="field-error" id="errRegPassword2"></span></div>';
       html += '<button class="btn-submit" id="registerBtn">สมัครสมาชิก</button>';
       html += '<div class="hint">สมัครแล้วระบบจะพาไปหน้าเข้าสู่ระบบ จากนั้นกรอกอีเมลและรหัสผ่านเพื่อเข้าใช้งาน</div>';
     }
@@ -226,22 +251,77 @@ class AuthView {
     document.getElementById('tabLogin').addEventListener('click', () => this._h('setMode', 'login'));
     document.getElementById('tabRegister').addEventListener('click', () => this._h('setMode', 'register'));
 
+    const showErr = (id, msg) => { const el = document.getElementById(id); if (el) el.textContent = msg || ''; };
+    const mark = (input, bad) => { if (!input) return; input.classList.toggle('input-invalid', !!bad); input.classList.toggle('input-valid', !bad && !!input.value.trim()); };
+
     if (mode === 'login') {
-      document.getElementById('loginBtn').addEventListener('click', () => {
-        this._h('login', document.getElementById('loginEmail').value, document.getElementById('loginPassword').value);
-      });
-      document.getElementById('loginPassword').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') this._h('login', document.getElementById('loginEmail').value, document.getElementById('loginPassword').value);
-      });
+      const email = document.getElementById('loginEmail');
+      const pass = document.getElementById('loginPassword');
+      const btn = document.getElementById('loginBtn');
+      const validate = () => {
+        let ok = true;
+        const ev = email.value.trim();
+        if (!ev) { showErr('errLoginEmail','กรุณากรอกอีเมล'); mark(email,true); ok=false; }
+        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ev)) { showErr('errLoginEmail','รูปแบบอีเมลไม่ถูกต้อง'); mark(email,true); ok=false; }
+        else { showErr('errLoginEmail',''); mark(email,false); }
+        const pv = pass.value.trim();
+        if (!pv) { showErr('errLoginPassword','กรุณากรอกรหัสผ่าน'); mark(pass,true); ok=false; }
+        else { showErr('errLoginPassword',''); mark(pass,false); }
+        return ok;
+      };
+      email.addEventListener('input', validate);
+      pass.addEventListener('input', validate);
+      const submit = async () => {
+        if (!validate()) return;
+        btn.classList.add('is-loading'); btn.disabled = true;
+        try { await this._h('login', email.value, pass.value); }
+        finally { btn.classList.remove('is-loading'); btn.disabled = false; }
+      };
+      btn.addEventListener('click', submit);
+      pass.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
+      email.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
     } else {
-      document.getElementById('registerBtn').addEventListener('click', () => {
-        this._h('register',
-          document.getElementById('regName').value,
-          document.getElementById('regEmail').value,
-          document.getElementById('regPassword').value,
-          document.getElementById('regPassword2').value
-        );
-      });
+      const name = document.getElementById('regName');
+      const email = document.getElementById('regEmail');
+      const p1 = document.getElementById('regPassword');
+      const p2 = document.getElementById('regPassword2');
+      const btn = document.getElementById('registerBtn');
+      const updateStrength = () => {
+        const score = this._pwStrength(p1.value);
+        for (let i=1;i<=4;i++){ const b=document.getElementById('pwBar'+i); if(!b) continue; b.className='pw-bar' + (i<=score ? (' on-'+score) : ''); }
+        const label = document.getElementById('pwStrengthLabel');
+        if (label) label.textContent = p1.value ? ('ความแข็งแรงของรหัสผ่าน: ' + this._pwLabel(score)) : 'ความแข็งแรงของรหัสผ่าน';
+      };
+      const validate = () => {
+        let ok = true;
+        const nv = name.value.trim();
+        if (!nv) { showErr('errRegName','กรุณากรอกชื่อ-นามสกุล'); mark(name,true); ok=false; }
+        else if (nv.length < 2) { showErr('errRegName','กรุณากรอกชื่อให้ถูกต้อง'); mark(name,true); ok=false; }
+        else { showErr('errRegName',''); mark(name,false); }
+        const ev = email.value.trim();
+        if (!ev) { showErr('errRegEmail','กรุณากรอกอีเมล'); mark(email,true); ok=false; }
+        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ev)) { showErr('errRegEmail','รูปแบบอีเมลไม่ถูกต้อง'); mark(email,true); ok=false; }
+        else { showErr('errRegEmail',''); mark(email,false); }
+        const pv = p1.value;
+        if (!pv || pv.length < 6) { showErr('errRegPassword','รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร'); mark(p1,true); ok=false; }
+        else { showErr('errRegPassword',''); mark(p1,false); }
+        const cv = p2.value;
+        if (!cv) { showErr('errRegPassword2','กรุณายืนยันรหัสผ่าน'); mark(p2,true); ok=false; }
+        else if (pv !== cv) { showErr('errRegPassword2','รหัสผ่านทั้งสองช่องไม่ตรงกัน'); mark(p2,true); ok=false; }
+        else { showErr('errRegPassword2',''); mark(p2,false); }
+        return ok;
+      };
+      p1.addEventListener('input', () => { updateStrength(); validate(); });
+      [name,email,p2].forEach(el => el.addEventListener('input', validate));
+      [name,email,p1,p2].forEach(el => el.addEventListener('blur', validate));
+      updateStrength();
+      const submit = async () => {
+        if (!validate()) return;
+        btn.classList.add('is-loading'); btn.disabled = true;
+        try { await this._h('register', name.value, email.value, p1.value, p2.value); }
+        finally { btn.classList.remove('is-loading'); btn.disabled = false; }
+      };
+      btn.addEventListener('click', submit);
     }
   }
 
