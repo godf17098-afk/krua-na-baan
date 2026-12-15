@@ -394,7 +394,7 @@ class ShopView {
 
     html += '<div class="cart-sum">';
     html += '<div class="row"><span>รวมสินค้า</span><span>' + this._money(subtotal) + ' บาท</span></div>';
-    html += '<div class="row"><span>ค่าส่ง</span><span>' + (shipping === 0 ? '<span style="color:#2e7d32;">ส่งฟรี</span>' : this._money(shipping) + ' บาท') + '</span></div>';
+    html += '<div class="row"><span>ค่าส่ง</span><span>' + (shipping === 0 ? '<span style="color:#1C7FA8;">ส่งฟรี</span>' : this._money(shipping) + ' บาท') + '</span></div>';
     html += '<div class="row total"><span>ยอดสุทธิ</span><span class="val">' + this._money(total) + ' บาท</span></div>';
     if (remain > 0) {
       html += '<div class="ship-note">ซื้ออีก ' + this._money(remain) + ' บาท ส่งฟรี</div>';
@@ -520,7 +520,7 @@ class ShopView {
     html += '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:12px;">';
     html += '<tr style="border-bottom:1px solid #ddd;"><th style="text-align:left;padding:6px 4px;">สินค้า</th><th style="text-align:center;padding:6px 4px;">จำนวน</th><th style="text-align:right;padding:6px 4px;">รวม</th></tr>';
     items.forEach(it => {
-      html += '<tr style="border-bottom:1px dotted #e2e0d0;">' +
+      html += '<tr style="border-bottom:1px dotted #B7D7EE;">' +
         '<td style="padding:6px 4px;">' + this._esc(it.emoji) + ' ' + this._esc(it.name) + '</td>' +
         '<td style="text-align:center;padding:6px 4px;">' + it.qty + '</td>' +
         '<td style="text-align:right;padding:6px 4px;">' + this._money(it.price * it.qty) + ' บ.</td>' +
@@ -529,8 +529,8 @@ class ShopView {
     html += '</table>';
     html += '<div style="font-size:13px;margin-bottom:14px;">';
     html += '<div style="display:flex;justify-content:space-between;padding:3px 0;"><span>รวมสินค้า</span><span>' + this._money(cart.getSubtotal()) + ' บาท</span></div>';
-    html += '<div style="display:flex;justify-content:space-between;padding:3px 0;"><span>ค่าส่ง</span><span>' + (cart.getShipping()===0?'<span style="color:#2e7d32;">ส่งฟรี</span>':this._money(cart.getShipping())+' บาท') + '</span></div>';
-    html += '<div style="display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid #ccc;font-weight:bold;"><span>ยอดสุทธิ</span><span style="color:#E9410E;">' + this._money(cart.getTotal()) + ' บาท</span></div>';
+    html += '<div style="display:flex;justify-content:space-between;padding:3px 0;"><span>ค่าส่ง</span><span>' + (cart.getShipping()===0?'<span style="color:#1C7FA8;">ส่งฟรี</span>':this._money(cart.getShipping())+' บาท') + '</span></div>';
+    html += '<div style="display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid #ccc;font-weight:bold;"><span>ยอดสุทธิ</span><span style="color:#2E86C1;">' + this._money(cart.getTotal()) + ' บาท</span></div>';
     html += '</div>';
 
     if (!user) {
@@ -588,7 +588,7 @@ class ShopView {
     html += '<p>ชื่อผู้รับ: ' + this._esc(order.name) + ' | โทร: ' + this._esc(order.phone) + '</p>';
     html += '<p>จัดส่ง: ' + this._esc(order.slot) + '</p>';
     html += '<p>ที่อยู่: ' + this._esc(order.address) + '</p>';
-    html += '<p style="margin-top:10px;font-weight:bold;color:#547223;">ยอดชำระปลายทาง: ' + this._money(order.total) + ' บาท</p>';
+    html += '<p style="margin-top:10px;font-weight:bold;color:#1F6FB2;">ยอดชำระปลายทาง: ' + this._money(order.total) + ' บาท</p>';
     html += '<p style="margin-top:14px;"><a href="#" id="backHome">กลับหน้าร้าน</a></p>';
     html += '</div>';
     this.app.innerHTML = html;
@@ -598,7 +598,7 @@ class ShopView {
   renderContact() {
     let html = '<div class="page-head"><h1>ติดต่อร้าน</h1><p>ครัวหน้าบ้าน ยินดีให้บริการ</p></div>';
     html += '<div class="detail-card" style="float:none;">';
-    html += '<h3 style="margin-top:0;color:#547223;">ข้อมูลร้าน</h3>';
+    html += '<h3 style="margin-top:0;color:#1F6FB2;">ข้อมูลร้าน</h3>';
     html += '<p style="line-height:1.9;font-size:13px;color:#555;">' +
       '<strong>ร้านครัวหน้าบ้าน</strong><br>' +
       'ขายของสด ของแห้ง เครื่องดื่ม และของใช้ในบ้าน<br><br>' +
