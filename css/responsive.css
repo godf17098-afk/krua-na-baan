@@ -1,205 +1,124 @@
 /* ==========================================
-   responsive.css
-   "ครัวหน้าบ้าน" — ปรับให้เหมาะกับ มือถือ / แท็บเล็ต / Laptop / จอใหญ่
-   โหลดหลัง style.css (ไฟล์เดียวจบ แก้ที่นี่ได้เลย)
+   responsive.css — ครัวหน้าบ้าน
+   รองรับ มือถือ / แท็บเล็ต / Laptop / Desktop
+   โหลดหลัง style.css
    ========================================== */
 
-/* ---------- ฐาน: กล่องหลักยืดหยุ่น ---------- */
-#header,
-#menu,
-#wrapper,
-#footer {
-  width: 100%;
-  max-width: 1000px;
-  margin-left: auto;
-  margin-right: auto;
+/* ---------- Desktop ใหญ่ (>= 1280px) ---------- */
+@media (min-width: 1280px) {
+  .hero-inner { padding-top: 64px; padding-bottom: 56px; }
+  #items { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-#wrapper { max-width: 900px; }
-
-img { max-width: 100%; height: auto; }
-
-#main,
-#sidebar,
-.item,
-.detail-card,
-.auth-panel,
-.checkout { min-width: 0; }
-
-/* =================-desktop- ==================
-   จอใหญ่ (>= 1200px): ใช้ความกว้างต้นฉบับ 1000/900px
-   มีระยะห่างด้านบน/ล่างนิดนึงให้อ่านสบาย
-   ============================================ */
-@media (min-width: 1200px) {
-  #header { margin-top: 14px; }
-  #footer { margin-bottom: 14px; }
-  #wrapper { box-shadow: 0 2px 14px rgba(30, 79, 120, 0.08); }
+/* ---------- Laptop (1024px - 1279px) ---------- */
+@media (max-width: 1279px) {
+  .header-inner,
+  .menu-inner,
+  .hero-inner,
+  #wrapper,
+  .footer-inner { padding-left: 24px; padding-right: 24px; }
+  #content { grid-template-columns: 260px minmax(0, 1fr); gap: 24px; }
 }
 
-/* ================== laptop ===================
-   1025px - 1199px: ยังเป็น 2 คอลัมน์ (sidebar + main)
-   แต่ลดระยะห่าง/ขยาย main ให้พอดีจอแลปท็อป
-   ============================================ */
-@media (min-width: 901px) and (max-width: 1199px) {
-  #header, #menu, #footer { max-width: 100%; }
-  #wrapper { max-width: 100%; padding-left: 12px; padding-right: 12px; }
-  #sidebar { width: 190px; padding-left: 6px; }
-  #main { width: calc(100% - 200px); padding-right: 6px; }
-
-  /* การ์ด 3 คอลัมน์พอดี */
-  .item { margin-right: 12px; }
-  .item:nth-child(3n) { margin-right: 0; }
+/* ---------- Tablet แนวนอน / Laptop เล็ก (<= 1024px) ---------- */
+@media (max-width: 1024px) {
+  #content { grid-template-columns: 240px minmax(0, 1fr); gap: 20px; }
+  #items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .detail-card { grid-template-columns: 280px minmax(0, 1fr); gap: 24px; padding: 22px; }
+  .detail-thumb { font-size: 96px; }
 }
 
-/* ================== tablet ===================
-   <= 900px: เมนูย่อได้, sidebar+main เรียงซ้อนกัน
-   ============================================ */
-@media (max-width: 900px) {
-  #header,
-  #menu,
-  #footer { max-width: 100%; }
+/* ---------- Tablet (<= 860px) ---------- */
+@media (max-width: 860px) {
+  .header-inner { padding: 14px 20px; gap: 14px; flex-wrap: wrap; }
+  .header-right { width: 100%; justify-content: space-between; }
+  .hero-inner { padding: 40px 20px 36px 20px; }
+  .hero-lead { font-size: 16px; }
 
-  #wrapper {
-    max-width: 100%;
-    padding-left: 12px;
-    padding-right: 12px;
-  }
+  #wrapper { padding: 24px 20px 40px 20px; }
+  #content { grid-template-columns: 1fr; gap: 20px; }
+  #sidebar { order: 2; }
+  #main { order: 1; }
 
-  /* header ไม่ต้องสูงตายตัว */
-  #header {
-    height: auto;
-    min-height: 120px;
-    padding: 14px 16px 12px 16px;
-  }
-  #header .logo,
-  #header .toplinks,
-  #header .cartbar { position: static; }
-  #header .logo { margin-bottom: 8px; }
-  #header .toplinks { text-align: left; margin-bottom: 6px; }
-
-  /* เมนู */
-  #menu ul { padding: 6px 10px; gap: 4px; }
-  #menu li a {
-    width: auto;
-    padding: 0 14px;
-    height: 40px;
-    line-height: 40px;
-  }
-
-  /* เนื้อหาเรียงลง */
+  /* sidebar เป็น 2 คอลัมน์บนแท็บเล็ต */
   #sidebar {
-    width: 100%;
-    float: none;
-    padding: 0;
-    margin-bottom: 12px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
   }
-  #main {
-    width: 100%;
-    float: none;
-    padding: 0;
-  }
+  .sidebox { margin-bottom: 0; }
+  .sidebox-cart { grid-column: span 2; }
 
-  /* รายละเอียด/ฟอร์ม */
-  .detail-thumb { width: 180px; height: 170px; font-size: 84px; margin-right: 16px; }
+  .detail-card { grid-template-columns: 1fr; }
+  .detail-thumb { max-width: 320px; aspect-ratio: 4/3; font-size: 96px; }
   .checkout .form-grid { grid-template-columns: 1fr; }
+  .footer-inner { grid-template-columns: 1fr; gap: 12px; }
+  .footer-info p { text-align: left; }
 }
 
-/* ================ large phone / tablet เล็ก =====
-   <= 700px: การ์ด 2 คอลัมน์
-   ============================================ */
-@media (max-width: 700px) {
-  .page-head {
-    height: auto;
-    min-height: 70px;
-    padding: 14px;
-  }
-  .page-head .count {
-    position: static;
-    display: block;
-    margin-top: 6px;
-  }
+/* ---------- มือถือใหญ่ (<= 640px) ---------- */
+@media (max-width: 640px) {
+  .brand-name strong { font-size: 20px; }
+  .brand-mark { width: 42px; height: 42px; font-size: 14px; }
+  .menu-inner { padding: 0 14px; }
+  #menu ul { gap: 4px; padding: 8px 0; overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; }
+  #menu li a { white-space: nowrap; padding: 9px 14px; font-size: 13px; }
 
-  #items {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-  .item {
-    float: none;
-    width: calc(50% - 6px);
-    height: auto;
-    min-height: 250px;
-    margin: 0;
-    background-size: 100% 100%;
-  }
-  .item .actions {
-    position: static;
-    margin-top: 10px;
-  }
+  .hero-title { font-size: 36px; }
+  .hero-pills { gap: 8px; }
+  .pill { font-size: 12px; padding: 8px 12px; }
 
-  .detail-thumb {
-    float: none;
-    width: 100%;
-    max-width: 260px;
-    height: 200px;
-    margin: 0 auto 16px auto;
-  }
-  .detail-info { overflow: visible; }
-  .auth-wrap { max-width: 100%; }
-}
+  #sidebar { grid-template-columns: 1fr; }
+  .sidebox-cart { grid-column: auto; }
 
-/* =================== phone =====================
-   <= 480px: การ์ด 1 คอลัมน์, ปุ่มใหญ่ขึ้นสำหรับแตะ
-   ============================================ */
-@media (max-width: 480px) {
-  body { font-size: 14px; }
-
-  #header { padding: 12px; min-height: 0; }
-  #header .logo .brand { font-size: 28px; }
-  #header .logo .tagline { font-size: 12px; }
-  #header .toplinks a { display: inline-block; padding: 4px 0; }
-
-  #menu ul { padding: 6px; }
-  #menu li { flex: 1 1 45%; }
-  #menu li a {
-    width: 100%;
-    padding: 0 6px;
-    height: 42px;
-    line-height: 42px;
-    font-size: 12px;
-  }
-
-  /* การ์ดเดี่ยว */
-  .item { width: 100%; min-height: 0; }
-  .item .thumb { height: 130px; font-size: 64px; }
-  .item .view, .item .buy { height: 26px; line-height: 26px; }
-
-  /* ปุ่มแตะง่าย */
-  .qtybtn { width: 28px; height: 28px; line-height: 26px; }
-  .btn-order,
-  .btn-buy-lg,
-  .auth-panel .btn-submit,
-  .searchbar button {
-    min-height: 44px;
-  }
+  #items { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .item h4 { font-size: 15px; min-height: 42px; margin: 14px 14px 4px 14px; }
+  .item .meta, .item .price { margin-left: 14px; margin-right: 14px; }
+  .item .price { font-size: 20px; }
+  .item .actions { padding: 14px; gap: 8px; }
+  .item .view, .item .buy { height: 40px; padding: 0 12px; font-size: 13px; }
 
   .searchbar { flex-wrap: wrap; }
-  .searchbar input[type="text"] { width: 100%; flex: 1 1 100%; }
-  .searchbar button { flex: 1; }
+  .searchbar input[type="text"] { flex: 1 1 100%; }
+  .searchbar button { flex: 1; min-height: 44px; }
 
-  .detail-info h2 { font-size: 20px; }
-  .detail-info .dprice { font-size: 22px; }
-  .checkout { padding: 12px; }
-  #footer { padding: 20px 14px 24px 14px; }
+  .checkout { padding: 20px; }
+  .order-success { padding: 36px 20px; }
+  .order-success .oid { font-size: 30px; }
 }
 
-/* =================== phone เล็ก =================
-   <= 360px: เมนูแถวเดียวต่ออัน, ลด font
-   ============================================ */
+/* ---------- มือถือ (<= 480px) ---------- */
+@media (max-width: 480px) {
+  .header-inner { padding: 12px 16px; }
+  .header-right { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .cartbar { width: 100%; text-align: center; white-space: normal; }
+  .toplinks { flex-wrap: wrap; }
+
+  .hero-inner { padding: 32px 16px 28px 16px; }
+  .hero-eyebrow { font-size: 12px; margin-bottom: 10px; }
+  .hero-title { font-size: 32px; }
+  .hero-lead { font-size: 15px; line-height: 1.8; margin-top: 14px; }
+
+  #wrapper { padding: 20px 16px 32px 16px; }
+  #items { grid-template-columns: 1fr; }
+  .item .thumb { height: 160px; font-size: 72px; }
+
+  .detail-info h2 { font-size: 28px; }
+  .detail-info .dprice { font-size: 30px; }
+  .btn-buy-lg { width: 100%; }
+
+  .auth-panel { padding: 22px 18px; }
+  .auth-page-head h1 { font-size: 34px; }
+  .footer-inner { padding: 0; }
+  #footer { padding: 28px 16px 32px 16px; }
+}
+
+/* ---------- มือถือเล็ก (<= 360px) ---------- */
 @media (max-width: 360px) {
-  #menu li { flex: 1 1 100%; }
-  #header .logo .brand { font-size: 24px; }
-  .item .thumb { height: 110px; font-size: 54px; }
+  .brand-name strong { font-size: 18px; }
+  .tagline { font-size: 11px; }
+  .hero-title { font-size: 28px; }
+  .item .actions { flex-direction: column; align-items: stretch; }
+  .item .view, .item .buy { width: 100%; }
 }
-
-/* จบ — แก้ไขเพิ่มเติมได้ที่นี่ */
