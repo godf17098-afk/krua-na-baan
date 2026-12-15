@@ -45,20 +45,28 @@
 
   <section class="hero-banner">
     <div class="hero-inner">
-      <p class="hero-eyebrow">ของสดจากตลาด · ส่งถึงหน้าบ้านคุณ</p>
-      <h1 class="hero-title">ของดีทุกวัน<br><em>ส่งตรงถึงบ้าน</em></h1>
-      <p class="hero-lead">ครัวหน้าบ้านคัดของสด ของแห้ง เครื่องดื่ม และของใช้ในบ้าน ส่งรอบเช้าและรอบบ่าย ชำระปลายทางได้</p>
-      <div class="hero-actions">
-        <a class="hero-cta" href="#shopArea" id="heroShopBtn">เลือกซื้อสินค้า</a>
-        <div class="hero-note">
-          <span class="hero-note-dot"></span>
-          <span>ส่งฟรีเมื่อซื้อครบ 300 บาท</span>
+      <div class="hero-copy">
+        <p class="hero-eyebrow">ของสดจากตลาด · ส่งถึงหน้าบ้านคุณ</p>
+        <h1 class="hero-title">ของดีทุกวัน<br><em>ส่งตรงถึงบ้าน</em></h1>
+        <p class="hero-lead">ครัวหน้าบ้านคัดของสด ของแห้ง เครื่องดื่ม และของใช้ในบ้าน ส่งรอบเช้าและรอบบ่าย ชำระปลายทางได้</p>
+        <div class="hero-actions">
+          <a class="hero-cta" href="#shopArea" id="heroShopBtn">เลือกซื้อสินค้า</a>
+          <div class="hero-note">
+            <span class="hero-note-dot"></span>
+            <span>ส่งฟรีเมื่อซื้อครบ 300 บาท</span>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><span class="stat-num">15+</span><span class="stat-label">รายการสินค้า</span></div>
+          <div class="stat"><span class="stat-num">2</span><span class="stat-label">รอบส่งต่อวัน</span></div>
+          <div class="stat"><span class="stat-num">25฿</span><span class="stat-label">ค่าส่งทั่วพื้นที่</span></div>
         </div>
       </div>
-      <div class="hero-stats">
-        <div class="stat"><span class="stat-num">15+</span><span class="stat-label">รายการสินค้า</span></div>
-        <div class="stat"><span class="stat-num">2</span><span class="stat-label">รอบส่งต่อวัน</span></div>
-        <div class="stat"><span class="stat-num">25฿</span><span class="stat-label">ค่าส่งทั่วพื้นที่</span></div>
+      <div class="hero-media">
+        <div class="hero-photo-frame">
+          <img src="images/products/hero.jpg" alt="ของสดและวัตถุดิบคุณภาพจากครัวหน้าบ้าน" class="hero-photo" loading="eager">
+          <div class="hero-photo-tag">คัดสดทุกเช้า</div>
+        </div>
       </div>
     </div>
   </section>
@@ -139,21 +147,21 @@ class ProductModel extends Observable {
   constructor() {
     super();
     this._products = [
-      { id: 1,  name: 'ไข่ไก่สด เบอร์ 2 (10 ฟอง)', category: 'ของสด',      price: 55,  oldPrice: 65,  stock: 24, unit: 'แผง',  emoji: '🥚', desc: 'ไข่ไก่สดใหม่จากฟาร์ม คัดขนาดเบอร์ 2 เหมาะสำหรับทอด ต้ม และทำเบเกอรี่ง่าย ๆ' },
-      { id: 2,  name: 'หมูสันคอสด',              category: 'ของสด',      price: 149, oldPrice: 169, stock: 12, unit: 'กก.',  emoji: '🥩', desc: 'หมูสันคอสด สะอาด แล่ใหม่ทุกเช้า เหมาะสำหรับย่าง ปิ้ง หรือทำเมนูผัด' },
-      { id: 3,  name: 'กุ้งขาวสด',               category: 'ของสด',      price: 189, oldPrice: 0,   stock: 8,  unit: 'กก.',  emoji: '🦐', desc: 'กุ้งขาวสดตัวโต เนื้อแน่น สดจากตลาดเช้า เหมาะสำหรับต้มยำ ผัด หรือย่าง' },
-      { id: 4,  name: 'ผักคะน้า',                category: 'ของสด',      price: 25,  oldPrice: 0,   stock: 30, unit: 'กำ',   emoji: '🥬', desc: 'ผักคะน้าสด กรอบ เขียวสวย ล้างสะอาดพร้อมปรุง เหมาะสำหรับผัดน้ำมันหอย' },
-      { id: 5,  name: 'ข้าวหอมมะลิ 5 กก.',       category: 'ของแห้ง',    price: 165, oldPrice: 189, stock: 15, unit: 'ถุง',  emoji: '🍚', desc: 'ข้าวหอมมะลิแท้ 100% เมล็ดสวย หุงขึ้นหม้อ หอมนุ่ม อร่อยทุกมื้อ' },
-      { id: 6,  name: 'น้ำปลาแท้ 700 มล.',       category: 'ของแห้ง',    price: 42,  oldPrice: 0,   stock: 20, unit: 'ขวด',  emoji: '🫗', desc: 'น้ำปลาแท้ กลิ่นหอม รสเค็มกลมกล่อม เครื่องปรุงคู่ครัวไทย' },
-      { id: 7,  name: 'น้ำมันพืช 1 ลิตร',        category: 'ของแห้ง',    price: 59,  oldPrice: 0,   stock: 18, unit: 'ขวด',  emoji: '🛢️', desc: 'น้ำมันพืชคุณภาพดี เหมาะสำหรับทอดและผัด ทนความร้อนได้ดี' },
-      { id: 8,  name: 'บะหมี่กึ่งสำเร็จรูป (แพ็ก 6)', category: 'ของแห้ง', price: 38,  oldPrice: 45,  stock: 40, unit: 'แพ็ก', emoji: '🍜', desc: 'บะหมี่กึ่งสำเร็จรูป แพ็กประหยัด 6 ซอง อิ่มอร่อยสะดวกทุกเวลา' },
-      { id: 9,  name: 'น้ำดื่มแพ็ก 6 ขวด',        category: 'เครื่องดื่ม', price: 35,  oldPrice: 0,   stock: 50, unit: 'แพ็ก', emoji: '💧', desc: 'น้ำดื่มสะอาด ขวดขนาดพกพา แพ็ก 6 ขวด สดชื่นได้ทุกที่' },
-      { id: 10, name: 'นม UHT รสจืด (แพ็ก 4)',    category: 'เครื่องดื่ม', price: 52,  oldPrice: 58,  stock: 25, unit: 'แพ็ก', emoji: '🥛', desc: 'นมยูเอชทีรสจืด แพ็ก 4 กล่อง อุดมไปด้วยแคลเซียม ดื่มง่ายได้ทุกวัย' },
-      { id: 11, name: 'กาแฟสำเร็จรูป 3-in-1 (10 ซอง)', category: 'เครื่องดื่ม', price: 79, oldPrice: 0, stock: 22, unit: 'ถุง', emoji: '☕', desc: 'กาแฟ 3-in-1 หอมเข้ม หวานมันกำลังดี พร้อมดื่มทุกเช้า' },
-      { id: 12, name: 'น้ำส้ม 100% 1 ลิตร',      category: 'เครื่องดื่ม', price: 69,  oldPrice: 79,  stock: 16, unit: 'กล่อง', emoji: '🧃', desc: 'น้ำส้มแท้ 100% ไม่เติมน้ำตาล รสชาติสดชื่น วิตามินซีสูง' },
-      { id: 13, name: 'น้ำยาล้างจาน 750 มล.',    category: 'ของใช้ในบ้าน', price: 39,  oldPrice: 0,   stock: 20, unit: 'ขวด', emoji: '🧴', desc: 'น้ำยาล้างจาน ขจัดคราบมัน กลิ่นหอมสดชื่น อ่อนโยนต่อมือ' },
-      { id: 14, name: 'ถุงขยะ 24x28 นิ้ว (20 ใบ)', category: 'ของใช้ในบ้าน', price: 35, oldPrice: 0,   stock: 35, unit: 'แพ็ก', emoji: '🗑️', desc: 'ถุงขยะเหนียวทน ไม่รั่วง่าย ขนาดกำลังดีสำหรับถังขยะทั่วไป' },
-      { id: 15, name: 'กระดาษทิชชู (แพ็ก 6 ม้วน)', category: 'ของใช้ในบ้าน', price: 89, oldPrice: 99,  stock: 0,  unit: 'แพ็ก', emoji: '🧻', desc: 'กระดาษทิชชูหนานุ่ม ซึมซับดี แพ็ก 6 ม้วน คุ้มค่า ใช้ได้นาน' }
+      { id: 1,  name: 'ไข่ไก่สด เบอร์ 2 (10 ฟอง)', category: 'ของสด',      price: 55,  oldPrice: 65,  stock: 24, unit: 'แผง',  emoji: '🥚', image: 'images/products/eggs.jpg', desc: 'ไข่ไก่สดใหม่จากฟาร์ม คัดขนาดเบอร์ 2 เหมาะสำหรับทอด ต้ม และทำเบเกอรี่ง่าย ๆ' },
+      { id: 2,  name: 'หมูสันคอสด',              category: 'ของสด',      price: 149, oldPrice: 169, stock: 12, unit: 'กก.',  emoji: '🥩', image: 'images/products/pork.jpg', desc: 'หมูสันคอสด สะอาด แล่ใหม่ทุกเช้า เหมาะสำหรับย่าง ปิ้ง หรือทำเมนูผัด' },
+      { id: 3,  name: 'กุ้งขาวสด',               category: 'ของสด',      price: 189, oldPrice: 0,   stock: 8,  unit: 'กก.',  emoji: '🦐', image: 'images/products/shrimp.jpg', desc: 'กุ้งขาวสดตัวโต เนื้อแน่น สดจากตลาดเช้า เหมาะสำหรับต้มยำ ผัด หรือย่าง' },
+      { id: 4,  name: 'ผักคะน้า',                category: 'ของสด',      price: 25,  oldPrice: 0,   stock: 30, unit: 'กำ',   emoji: '🥬', image: 'images/products/kale.jpg', desc: 'ผักคะน้าสด กรอบ เขียวสวย ล้างสะอาดพร้อมปรุง เหมาะสำหรับผัดน้ำมันหอย' },
+      { id: 5,  name: 'ข้าวหอมมะลิ 5 กก.',       category: 'ของแห้ง',    price: 165, oldPrice: 189, stock: 15, unit: 'ถุง',  emoji: '🍚', image: 'images/products/rice.jpg', desc: 'ข้าวหอมมะลิแท้ 100% เมล็ดสวย หุงขึ้นหม้อ หอมนุ่ม อร่อยทุกมื้อ' },
+      { id: 6,  name: 'น้ำปลาแท้ 700 มล.',       category: 'ของแห้ง',    price: 42,  oldPrice: 0,   stock: 20, unit: 'ขวด',  emoji: '🫗', image: 'images/products/fishsauce.jpg', desc: 'น้ำปลาแท้ กลิ่นหอม รสเค็มกลมกล่อม เครื่องปรุงคู่ครัวไทย' },
+      { id: 7,  name: 'น้ำมันพืช 1 ลิตร',        category: 'ของแห้ง',    price: 59,  oldPrice: 0,   stock: 18, unit: 'ขวด',  emoji: '🛢️', image: 'images/products/oil.jpg', desc: 'น้ำมันพืชคุณภาพดี เหมาะสำหรับทอดและผัด ทนความร้อนได้ดี' },
+      { id: 8,  name: 'บะหมี่กึ่งสำเร็จรูป (แพ็ก 6)', category: 'ของแห้ง', price: 38,  oldPrice: 45,  stock: 40, unit: 'แพ็ก', emoji: '🍜', image: 'images/products/noodles.jpg', desc: 'บะหมี่กึ่งสำเร็จรูป แพ็กประหยัด 6 ซอง อิ่มอร่อยสะดวกทุกเวลา' },
+      { id: 9,  name: 'น้ำดื่มแพ็ก 6 ขวด',        category: 'เครื่องดื่ม', price: 35,  oldPrice: 0,   stock: 50, unit: 'แพ็ก', emoji: '💧', image: 'images/products/water.jpg', desc: 'น้ำดื่มสะอาด ขวดขนาดพกพา แพ็ก 6 ขวด สดชื่นได้ทุกที่' },
+      { id: 10, name: 'นม UHT รสจืด (แพ็ก 4)',    category: 'เครื่องดื่ม', price: 52,  oldPrice: 58,  stock: 25, unit: 'แพ็ก', emoji: '🥛', image: 'images/products/milk.jpg', desc: 'นมยูเอชทีรสจืด แพ็ก 4 กล่อง อุดมไปด้วยแคลเซียม ดื่มง่ายได้ทุกวัย' },
+      { id: 11, name: 'กาแฟสำเร็จรูป 3-in-1 (10 ซอง)', category: 'เครื่องดื่ม', price: 79, oldPrice: 0, stock: 22, unit: 'ถุง', emoji: '☕', image: 'images/products/coffee.jpg', desc: 'กาแฟ 3-in-1 หอมเข้ม หวานมันกำลังดี พร้อมดื่มทุกเช้า' },
+      { id: 12, name: 'น้ำส้ม 100% 1 ลิตร',      category: 'เครื่องดื่ม', price: 69,  oldPrice: 79,  stock: 16, unit: 'กล่อง', emoji: '🧃', image: 'images/products/juice.jpg', desc: 'น้ำส้มแท้ 100% ไม่เติมน้ำตาล รสชาติสดชื่น วิตามินซีสูง' },
+      { id: 13, name: 'น้ำยาล้างจาน 750 มล.',    category: 'ของใช้ในบ้าน', price: 39,  oldPrice: 0,   stock: 20, unit: 'ขวด', emoji: '🧴', image: 'images/products/soap.jpg', desc: 'น้ำยาล้างจาน ขจัดคราบมัน กลิ่นหอมสดชื่น อ่อนโยนต่อมือ' },
+      { id: 14, name: 'ถุงขยะ 24x28 นิ้ว (20 ใบ)', category: 'ของใช้ในบ้าน', price: 35, oldPrice: 0,   stock: 35, unit: 'แพ็ก', emoji: '🗑️', image: 'images/products/trash.jpg', desc: 'ถุงขยะเหนียวทน ไม่รั่วง่าย ขนาดกำลังดีสำหรับถังขยะทั่วไป' },
+      { id: 15, name: 'กระดาษทิชชู (แพ็ก 6 ม้วน)', category: 'ของใช้ในบ้าน', price: 89, oldPrice: 99,  stock: 0,  unit: 'แพ็ก', emoji: '🧻', image: 'images/products/tissue.jpg', desc: 'กระดาษทิชชูหนานุ่ม ซึมซับดี แพ็ก 6 ม้วน คุ้มค่า ใช้ได้นาน' }
     ];
   }
   getAll() { return this._products.map(p => ({ ...p })); }
@@ -530,7 +538,12 @@ class ShopView {
     } else {
       products.forEach(p => {
         html += '<div class="item">';
-        html += '  <div class="thumb">' + this._esc(p.emoji);
+        html += '  <div class="thumb">';
+        if (p.image) {
+          html += '<img class="thumb-img" src="' + this._esc(p.image) + '" alt="' + this._esc(p.name) + '" loading="lazy">';
+        } else {
+          html += '<span class="thumb-emoji">' + this._esc(p.emoji) + '</span>';
+        }
         if (p.stock <= 0) html += '<span class="badge out">ของหมด</span>';
         else if (p.oldPrice && p.oldPrice > p.price) html += '<span class="badge">ลดราคา</span>';
         html += '  </div>';
@@ -575,7 +588,13 @@ class ShopView {
     let html = '<div class="detail">';
     html += '<a class="detail-back" id="backToList">&larr; กลับไปหน้ารายการสินค้า</a>';
     html += '<div class="detail-card">';
-    html += '  <div class="detail-thumb">' + this._esc(product.emoji) + '</div>';
+    html += '  <div class="detail-thumb">';
+    if (product.image) {
+      html += '<img class="detail-img" src="' + this._esc(product.image) + '" alt="' + this._esc(product.name) + '">';
+    } else {
+      html += '<span class="thumb-emoji">' + this._esc(product.emoji) + '</span>';
+    }
+    html += '  </div>';
     html += '  <div class="detail-info">';
     html += '    <h2>' + this._esc(product.name) + '</h2>';
     html += '    <div class="dcat">หมวด: ' + this._esc(product.category) + '</div>';
