@@ -130,6 +130,7 @@
       </div>
     </div>
   </footer>
+  <div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
 <script>
 /* =========================
    Observable (pub/sub)
@@ -267,7 +268,22 @@ class CartModel extends Observable {
     this.notify();
   }
   remove(id) {
+    const removed = this._items.find(it => it.id === id);
     this._items = this._items.filter(it => it.id !== id);
+    this.notify();
+    return removed ? { ...removed } : null;
+  }
+  restoreItem(item) {
+    if (!item || !item.id) return;
+    const p = this._productModel.getById(item.id);
+    if (!p) return;
+    const found = this._items.find(it => it.id === item.id);
+    const max = p.stock;
+    if (found) {
+      found.qty = Math.min(max, found.qty + (item.qty || 1));
+    } else {
+      this._items.push({ id: item.id, qty: Math.min(max, item.qty || 1) });
+    }
     this.notify();
   }
   clear() { this._items = []; this.notify(); }
@@ -348,12 +364,16 @@ class FilterModel extends Observable {
     super();
     this._category = 'ทั้งหมด';
     this._query = '';
+    this._inStockOnly = false;
   }
   getCategory() { return this._category; }
   getQuery() { return this._query; }
+  getInStockOnly() { return this._inStockOnly; }
   setCategory(cat) { this._category = cat || 'ทั้งหมด'; this.notify(); }
   setQuery(q) { this._query = q || ''; this.notify(); }
-  reset() { this._category = 'ทั้งหมด'; this._query = ''; this.notify(); }
+  setInStockOnly(v) { this._inStockOnly = !!v; this.notify(); }
+  toggleInStockOnly() { this._inStockOnly = !this._inStockOnly; this.notify(); }
+  reset() { this._category = 'ทั้งหมด'; this._query = ''; this._inStockOnly = false; this.notify(); }
 }
 
 /* =========================
@@ -424,6 +444,93 @@ class ShopView {
   }
   bind(name, fn) { this.handlers[name] = fn; }
   _h(name, ...args) { if (typeof this.handlers[name] === 'function') return this.handlers[name](...args); }
+
+  showToast(message, opts = {}) {
+    const wrap = document.getElementById('toastWrap');
+    if (!wrap) return;
+    const t = document.createElement('div');
+    t.className = 'toast';
+    const msg = document.createElement('span');
+    msg.className = 'toast-msg';
+    msg.textContent = message;
+    t.appendChild(msg);
+    if (opts.actionLabel && typeof opts.onAction === 'function') {
+      const btn = document.createElement('button');
+      btn.className = 'toast-action';
+      btn.type = 'button';
+      btn.textContent = opts.actionLabel;
+      btn.addEventListener('click', () => { opts.onAction(); dismiss(); });
+      t.appendChild(btn);
+    }
+    wrap.appendChild(t);
+    const duration = opts.duration || 3500;
+    const timer = setTimeout(dismiss, duration);
+    function dismiss() {
+      clearTimeout(timer);
+      if (!t.parentNode) return;
+      t.classList.add('toast-hide');
+      t.addEventListener('animationend', () => t.remove(), { once: true });
+    }
+  }
+
+  pulseCart() {
+    if (!this.cartbar) return;
+    this.cartbar.classList.remove('pulse');
+    void this.cartbar.offsetWidth;
+    this.cartbar.classList.add('pulse');
+  }
+
+  setupPullToRefresh(onRefresh) {
+    const el = document.getElementById('main');
+    const ind = document.getElementById('pullIndicator');
+    if (!el || !ind || el._pullBound) return;
+    el._pullBound = true;
+    let startY = 0; let pulling = false; let armed = false;
+    const threshold = 70;
+    el.addEventListener('touchstart', (e) => {
+      if (window.scrollY > 10) return;
+      startY = e.touches[0].clientY; pulling = true; armed = false;
+    }, { passive: true });
+    el.addEventListener('touchmove', (e) => {
+      if (!pulling) return;
+      const dy = e.touches[0].clientY - startY;
+      if (dy > 20 && window.scrollY <= 10) {
+        ind.classList.add('show');
+        if (dy > threshold) { ind.classList.add('ready'); ind.textContent = 'ปล่อยเพื่อรีเฟรช'; armed = true; }
+        else { ind.classList.remove('ready'); ind.textContent = 'ดึงลงเพื่อรีเฟรชรายการ'; armed = false; }
+      }
+    }, { passive: true });
+    el.addEventListener('touchend', async () => {
+      if (!pulling) return;
+      pulling = false;
+      if (armed) {
+        ind.textContent = 'กำลังรีเฟรช...';
+        try { await onRefresh(); } finally {
+          ind.classList.remove('show','ready');
+          ind.textContent = 'ดึงลงเพื่อรีเฟรชรายการ';
+        }
+      } else {
+        ind.classList.remove('show','ready');
+        ind.textContent = 'ดึงลงเพื่อรีเฟรชรายการ';
+      }
+    });
+  }
+
+  async copyText(text, btn) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    }
+    if (btn) {
+      const old = btn.textContent;
+      btn.textContent = 'คัดลอกแล้ว';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1600);
+    }
+    this.showToast('คัดลอกแล้ว', { duration: 1800 });
+  }
 
   renderTop(session, cart) {
     const user = session.getUser();
@@ -513,6 +620,25 @@ class ShopView {
     this.cartBox.querySelectorAll('[data-rem]').forEach(btn => btn.addEventListener('click', () => this._h('removeFromCart', parseInt(btn.getAttribute('data-rem'),10))));
     const go = document.getElementById('goCheckoutBtn');
     if (go) go.addEventListener('click', () => this._h('goCheckout'));
+
+    // Swipe action: ปัดซ้ายบนรายการในตะกร้าเพื่อลบ (มี Undo toast)
+    this.cartBox.querySelectorAll('.cart-line').forEach(line => {
+      let sx=0, sy=0, dx=0, active=false;
+      line.style.transition = 'transform .15s ease, opacity .15s ease';
+      line.addEventListener('touchstart', (e)=>{ const t=e.touches[0]; sx=t.clientX; sy=t.clientY; dx=0; active=true; line.style.transition='none'; }, {passive:true});
+      line.addEventListener('touchmove', (e)=>{
+        if(!active) return; const t=e.touches[0]; dx=t.clientX-sx; const dy=Math.abs(t.clientY-sy);
+        if (Math.abs(dx) > dy && dx < 0) { line.style.transform = 'translateX(' + Math.max(dx,-90) + 'px)'; line.style.opacity = String(1 + dx/220); }
+      }, {passive:true});
+      line.addEventListener('touchend', ()=>{
+        if(!active) return; active=false; line.style.transition='transform .15s ease, opacity .15s ease';
+        if (dx < -70) {
+          const rem = line.querySelector('[data-rem]');
+          if (rem) { line.style.transform='translateX(-120px)'; line.style.opacity='0'; setTimeout(()=> this._h('removeFromCart', parseInt(rem.getAttribute('data-rem'),10)), 120); return; }
+        }
+        line.style.transform=''; line.style.opacity='';
+      });
+    });
   }
 
   renderList(products, filterModel) {
@@ -520,6 +646,7 @@ class ShopView {
     const q = filterModel.getQuery();
     const title = (cat && cat !== 'ทั้งหมด') ? cat : 'สินค้าทั้งหมด';
     let html = '';
+    html += '<div class="pull-indicator" id="pullIndicator">ดึงลงเพื่อรีเฟรชรายการ</div>';
     html += '<div class="page-head">';
     html += '<h1>' + this._esc(title) + '</h1>';
     html += '<p>ของสดและของใช้คุณภาพดี เลือกง่าย ส่งถึงบ้าน</p>';
@@ -530,6 +657,12 @@ class ShopView {
     html += '<input type="text" id="searchInput" placeholder="ค้นหาสินค้า..." value="' + this._esc(q) + '">';
     html += '<button id="searchBtn">ค้นหา</button>';
     if (q) html += '<button id="clearSearchBtn" class="clear-search">ล้าง</button>';
+    html += '</div>';
+
+    const inStockOn = filterModel.getInStockOnly();
+    html += '<div class="toggle-row">';
+    html += '  <button type="button" class="toggle" id="inStockToggle" role="switch" aria-checked="' + (inStockOn ? 'true' : 'false') + '" aria-label="แสดงเฉพาะสินค้าที่พร้อมส่ง"></button>';
+    html += '  <label class="toggle-label" for="inStockToggle" id="inStockToggleLabel">แสดงเฉพาะสินค้าที่พร้อมส่ง</label>';
     html += '</div>';
 
     html += '<div id="items">';
@@ -574,6 +707,11 @@ class ShopView {
     if (searchBtn) searchBtn.addEventListener('click', doSearch);
     if (searchInput) searchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') doSearch(); });
     if (clearSearchBtn) clearSearchBtn.addEventListener('click', () => { this._h('search', ''); });
+
+    const inStockToggle = document.getElementById('inStockToggle');
+    const inStockToggleLabel = document.getElementById('inStockToggleLabel');
+    if (inStockToggle) inStockToggle.addEventListener('click', () => this._h('toggleInStockOnly'));
+    if (inStockToggleLabel) inStockToggleLabel.addEventListener('click', (e) => { e.preventDefault(); this._h('toggleInStockOnly'); });
 
     this.app.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => this._h('viewProduct', parseInt(btn.getAttribute('data-view'),10))));
     this.app.querySelectorAll('[data-buy]').forEach(btn => btn.addEventListener('click', () => this._h('addToCart', parseInt(btn.getAttribute('data-buy'),10))));
@@ -659,17 +797,17 @@ class ShopView {
     html += '<h3>ข้อมูลจัดส่ง</h3>';
     if (errorMsg) html += '<div class="msg err" id="checkoutErr">' + this._esc(errorMsg) + '</div>';
     html += '<div class="form-grid">';
-    html += '  <div class="form-row"><label>ชื่อผู้รับ *</label><input type="text" id="ckName" value="' + this._esc(user.name) + '"></div>';
-    html += '  <div class="form-row"><label>เบอร์โทรศัพท์ *</label><input type="text" id="ckPhone" placeholder="เช่น 0890000000"></div>';
+    html += '  <div class="form-row"><label for="ckName">ชื่อผู้รับ *</label><input type="text" id="ckName" value="' + this._esc(user.name) + '" autocomplete="name"><span class="field-error" id="errName"></span></div>';
+    html += '  <div class="form-row"><label for="ckPhone">เบอร์โทรศัพท์ *</label><input type="text" id="ckPhone" placeholder="เช่น 0890000000" inputmode="tel" autocomplete="tel"><span class="field-error" id="errPhone"></span></div>';
     html += '</div>';
-    html += '<div class="form-row"><label>ที่อยู่จัดส่ง *</label><textarea id="ckAddress" placeholder="บ้านเลขที่ ถนน ซอย แขวง/ตำบล เขต/อำเภอ จังหวัด"></textarea></div>';
+    html += '<div class="form-row"><label for="ckAddress">ที่อยู่จัดส่ง *</label><textarea id="ckAddress" placeholder="บ้านเลขที่ ถนน ซอย แขวง/ตำบล เขต/อำเภอ จังหวัด" autocomplete="street-address"></textarea><span class="field-error" id="errAddress"></span></div>';
     html += '<div class="form-grid">';
-    html += '  <div class="form-row"><label>รอบจัดส่ง *</label><select id="ckSlot">' +
+    html += '  <div class="form-row"><label for="ckSlot">รอบจัดส่ง *</label><select id="ckSlot">' +
       '<option value="">-- เลือกรอบจัดส่ง --</option>' +
       '<option value="รอบเช้า 08:00-10:00 น.">รอบเช้า 08:00-10:00 น.</option>' +
       '<option value="รอบบ่าย 14:00-16:00 น.">รอบบ่าย 14:00-16:00 น.</option>' +
-      '</select></div>';
-    html += '  <div class="form-row"><label>หมายเหตุ (ถ้ามี)</label><input type="text" id="ckNote" placeholder="เช่น ฝากไว้ที่ป้อมยาม"></div>';
+      '</select><span class="field-error" id="errSlot"></span></div>';
+    html += '  <div class="form-row"><label for="ckNote">หมายเหตุ (ถ้ามี)</label><input type="text" id="ckNote" placeholder="เช่น ฝากไว้ที่ป้อมยาม"></div>';
     html += '</div>';
     html += '<div class="note">* ชำระเงินปลายทาง (เงินสด) เมื่อได้รับสินค้า | ส่งฟรีเมื่อยอดซื้อครบ 300 บาท</div>';
     html += '<div style="margin-top:14px;display:flex;gap:10px;align-items:center;">';
@@ -680,14 +818,55 @@ class ShopView {
 
     this.app.innerHTML = html;
     document.getElementById('backToList').addEventListener('click',(e)=>{e.preventDefault(); this._h('goList');});
-    document.getElementById('confirmOrderBtn').addEventListener('click', ()=>{
-      this._h('confirmOrder', {
-        name: document.getElementById('ckName').value,
-        phone: document.getElementById('ckPhone').value,
-        address: document.getElementById('ckAddress').value,
-        slot: document.getElementById('ckSlot').value,
-        note: document.getElementById('ckNote').value
-      });
+
+    const showErr = (id, msg) => { const el = document.getElementById(id); if (el) el.textContent = msg || ''; };
+    const mark = (input, bad) => { if (!input) return; input.classList.toggle('input-invalid', !!bad); input.classList.toggle('input-valid', !bad && !!input.value.trim()); };
+    const validateCheckout = () => {
+      const name = document.getElementById('ckName');
+      const phone = document.getElementById('ckPhone');
+      const addr = document.getElementById('ckAddress');
+      const slot = document.getElementById('ckSlot');
+      let ok = true;
+      const nv = name.value.trim();
+      if (!nv) { showErr('errName','กรุณากรอกชื่อผู้รับ'); mark(name,true); ok=false; }
+      else { showErr('errName',''); mark(name,false); }
+      const pv = phone.value.trim();
+      if (!pv) { showErr('errPhone','กรุณากรอกเบอร์โทรศัพท์'); mark(phone,true); ok=false; }
+      else if (!/^[0-9\-+ ]{9,15}$/.test(pv)) { showErr('errPhone','รูปแบบเบอร์โทรศัพท์ไม่ถูกต้อง'); mark(phone,true); ok=false; }
+      else { showErr('errPhone',''); mark(phone,false); }
+      const av = addr.value.trim();
+      if (!av) { showErr('errAddress','กรุณากรอกที่อยู่จัดส่ง'); mark(addr,true); ok=false; }
+      else { showErr('errAddress',''); mark(addr,false); }
+      const sv = slot.value.trim();
+      if (!sv) { showErr('errSlot','กรุณาเลือกรอบจัดส่ง'); mark(slot,true); ok=false; }
+      else { showErr('errSlot',''); mark(slot,false); }
+      return ok;
+    };
+    ['ckName','ckPhone','ckAddress','ckSlot'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const ev = el.tagName === 'SELECT' ? 'change' : 'input';
+      el.addEventListener(ev, () => validateCheckout());
+      el.addEventListener('blur', () => validateCheckout());
+    });
+
+    document.getElementById('confirmOrderBtn').addEventListener('click', async (e)=>{
+      if (!validateCheckout()) return;
+      const btn = e.currentTarget;
+      btn.classList.add('is-loading');
+      btn.disabled = true;
+      try {
+        await this._h('confirmOrder', {
+          name: document.getElementById('ckName').value,
+          phone: document.getElementById('ckPhone').value,
+          address: document.getElementById('ckAddress').value,
+          slot: document.getElementById('ckSlot').value,
+          note: document.getElementById('ckNote').value
+        });
+      } finally {
+        btn.classList.remove('is-loading');
+        btn.disabled = false;
+      }
     });
   }
 
@@ -698,14 +877,17 @@ class ShopView {
     html += '<h2>รับออเดอร์แล้ว</h2>';
     html += '<p>เลขที่ออเดอร์ของคุณคือ</p>';
     html += '<div class="oid">' + this._esc(order.orderId) + '</div>';
-    html += '<p>ชื่อผู้รับ: ' + this._esc(order.name) + ' | โทร: ' + this._esc(order.phone) + '</p>';
+    html += '<div class="copy-row"><button type="button" class="copy-btn" id="copyOrderIdBtn">คัดลอกเลขออเดอร์</button></div>';
+    html += '<p style="margin-top:18px;">ชื่อผู้รับ: ' + this._esc(order.name) + ' | โทร: ' + this._esc(order.phone) + '</p>';
     html += '<p>จัดส่ง: ' + this._esc(order.slot) + '</p>';
     html += '<p>ที่อยู่: ' + this._esc(order.address) + '</p>';
     html += '<p style="margin-top:10px;font-weight:bold;color:#1F6FB2;">ยอดชำระปลายทาง: ' + this._money(order.total) + ' บาท</p>';
-    html += '<p style="margin-top:14px;"><a href="#" id="backHome">กลับหน้าร้าน</a></p>';
+    html += '<p style="margin-top:18px;"><a href="#" id="backHome">กลับหน้าร้าน</a></p>';
     html += '</div>';
     this.app.innerHTML = html;
     document.getElementById('backHome').addEventListener('click',(e)=>{e.preventDefault(); this._h('newOrder');});
+    const copyBtn = document.getElementById('copyOrderIdBtn');
+    if (copyBtn) copyBtn.addEventListener('click', () => this.copyText(order.orderId, copyBtn));
   }
 
   renderContact() {
@@ -724,10 +906,18 @@ class ShopView {
       '<strong>ค่าส่ง</strong> 25 บาท (ส่งฟรีเมื่อซื้อครบ 300 บาท)<br>' +
       '<strong>ชำระเงิน</strong> ปลายทาง (เงินสด)' +
       '</p>';
-    html += '<p style="margin-top:14px;"><a href="#" id="backToList">&larr; กลับหน้าร้าน</a></p>';
+    html += '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">';
+    html += '  <button type="button" class="copy-btn" id="copyPhoneBtn">คัดลอกเบอร์โทร</button>';
+    html += '  <button type="button" class="copy-btn" id="copyLineBtn">คัดลอก Line ID</button>';
+    html += '</div>';
+    html += '<p style="margin-top:18px;"><a href="#" id="backToList">&larr; กลับหน้าร้าน</a></p>';
     html += '</div>';
     this.app.innerHTML = html;
     document.getElementById('backToList').addEventListener('click',(e)=>{e.preventDefault(); this._h('goList');});
+    const cp = document.getElementById('copyPhoneBtn');
+    const cl = document.getElementById('copyLineBtn');
+    if (cp) cp.addEventListener('click', () => this.copyText('089-000-0000', cp));
+    if (cl) cl.addEventListener('click', () => this.copyText('@kruanabaan', cl));
   }
 
   showInfo(kind) {
@@ -770,13 +960,29 @@ class ShopController {
       this.filterModel.setQuery(q);
       this.routeModel.goList();
     });
-    this.view.bind('addToCart', (id) => {
-      this.cartModel.add(id);
-      // stay on same page, but re-render
+    this.view.bind('toggleInStockOnly', () => {
+      this.filterModel.toggleInStockOnly();
       this.render();
     });
+    this.view.bind('addToCart', (id) => {
+      const p = this.productModel.getById(id);
+      this.cartModel.add(id); // optimistic: อัปเดตตะกร้าทันที
+      this.render();
+      this.view.pulseCart();
+      if (p) this.view.showToast('เพิ่ม "' + p.name + '" ลงตะกร้าแล้ว', { duration: 1800 });
+    });
     this.view.bind('decreaseCart', (id) => { this.cartModel.decrease(id); this.render(); });
-    this.view.bind('removeFromCart', (id) => { this.cartModel.remove(id); this.render(); });
+    this.view.bind('removeFromCart', (id) => {
+      const p = this.productModel.getById(id);
+      const removed = this.cartModel.remove(id);
+      this.render();
+      if (removed) {
+        this.view.showToast('ลบ "' + (p ? p.name : 'สินค้า') + '" ออกจากตะกร้าแล้ว', {
+          actionLabel: 'เลิกทำ',
+          onAction: () => { this.cartModel.restoreItem(removed); this.render(); this.view.showToast('กู้คืนสินค้าแล้ว', { duration: 1600 }); }
+        });
+      }
+    });
     this.view.bind('viewProduct', (id) => { this.routeModel.goDetail(id); });
     this.view.bind('goList', () => { this._checkoutError=''; this.routeModel.goList(); });
     this.view.bind('goCheckout', () => {
@@ -870,8 +1076,16 @@ class ShopController {
     this.view.renderCart(this.cartModel, this.sessionModel);
 
     if (page === 'list') {
-      const products = this.productModel.filter(this.filterModel.getCategory(), this.filterModel.getQuery());
+      let products = this.productModel.filter(this.filterModel.getCategory(), this.filterModel.getQuery());
+      if (this.filterModel.getInStockOnly()) {
+        products = products.filter(p => p.stock > 0);
+      }
       this.view.renderList(products, this.filterModel);
+      this.view.setupPullToRefresh(async () => {
+        await this.productModel.loadFromApi();
+        this.render();
+        this.view.showToast('อัปเดตรายการสินค้าแล้ว', { duration: 1600 });
+      });
     } else if (page === 'detail') {
       const product = this.productModel.getById(this.routeModel.getSelectedProductId());
       this.view.renderDetail(product);
