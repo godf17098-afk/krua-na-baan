@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1024">
+  <title>เข้าสู่ระบบ - ครัวหน้าบ้าน</title>
+  <link rel="icon" href="images/shop.ico">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="page_login">
+  <div id="header">
+    <div class="logo">
+      <div class="brand">ครัวหน้าบ้าน</div>
+      <div class="tagline">ของสด ของใช้ ส่งทุกเช้า</div>
+    </div>
+    <div class="toplinks">
+      <a href="index.html">กลับหน้าร้าน</a>
+    </div>
+    <div class="cartbar" id="cartbar">ยินดีต้อนรับ</div>
+  </div>
+
+  <div id="menu" aria-hidden="true">
+    <ul><li><a href="index.html">หน้าแรก</a></li></ul>
+  </div>
+
+  <div id="wrapper">
+    <div id="content">
+      <div id="sidebar"></div>
+      <div id="main">
+        <div class="page-head">
+          <h1>บัญชีผู้ใช้</h1>
+          <p>เข้าสู่ระบบหรือสมัครสมาชิกเพื่อสั่งซื้อสินค้า</p>
+        </div>
+        <div id="app"></div>
+      </div>
+      <div class="clear"></div>
+    </div>
+  </div>
+
+  <div id="footer">
+    <div class="copy">&copy; 2026 ครัวหน้าบ้าน - ของสด ของใช้ ส่งทุกเช้า</div>
+    <div>โทร 089-000-0000 | Line: @kruanabaan | เปิดรับออเดอร์ทุกวัน 06:00 - 18:00 น.</div>
+  </div>
+
+<script>
+/* =========================
+   Observable
+   ========================= */
+class Observable {
+  constructor() { this._observers = []; }
+  subscribe(fn) { this._observers.push(fn); }
+  notify(data) { this._observers.forEach(fn => fn(data)); }
+}
+
+/* =========================
+   MODEL: AuthModel
+   ========================= */
+class AuthModel extends Observable {
+  constructor() {
+    super();
+    this._users = [
+      { name: 'สมชาย', email: 'somchai@mail.com', password: '123456' },
+      { name: 'มาลี',  email: 'malee@mail.com',   password: '123456' }
+    ];
+    this._mode = 'login'; // 'login' | 'register'
+    this._error = '';
+    this._success = '';
+  }
+  getMode() { return this._mode; }
+  getError() { return this._error; }
+  getSuccess() { return this._success; }
+  getUsers() { return this._users.map(u => ({ ...u })); }
+
+  setMode(mode) {
+    this._mode = mode;
+    this._error = '';
+    this._success = '';
+    this.notify();
+  }
+
+  _normalizeEmail(email) { return (email || '').trim().toLowerCase(); }
+
+  login(email, password) {
+    this._error = '';
+    this._success = '';
+    const e = this._normalizeEmail(email);
+    const p = (password || '').trim();
+    if (!e) { this._error = 'กรุณากรอกอีเมล'; this.notify(); return { ok: false }; }
+    if (!p) { this._error = 'กรุณากรอกรหัสผ่าน'; this.notify(); return { ok: false }; }
+    const user = this._users.find(u => u.email.toLowerCase() === e && u.password === p);
+    if (!user) { this._error = 'อีเมลหรือรหัสผ่านไม่ถูกต้อง'; this.notify(); return { ok: false }; }
+    this.notify();
+    return { ok: true, user: { name: user.name, email: user.email } };
+  }
+
+  register(name, email, password, confirmPassword) {
+    this._error = '';
+    this._success = '';
+    const n = (name || '').trim();
+    const e = this._normalizeEmail(email);
+    const p = (password || '');
+    const c = (confirmPassword || '');
+
+    if (!n) { this._error = 'กรุณากรอกชื่อ-นามสกุล'; this.notify(); return { ok: false }; }
+    if (n.length < 2) { this._error = 'กรุณากรอกชื่อให้ถูกต้อง'; this.notify(); return { ok: false }; }
+    if (!e) { this._error = 'กรุณากรอกอีเมล'; this.notify(); return { ok: false }; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) { this._error = 'รูปแบบอีเมลไม่ถูกต้อง'; this.notify(); return { ok: false }; }
+    if (!p || p.length < 6) { this._error = 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร'; this.notify(); return { ok: false }; }
+    if (p !== c) { this._error = 'รหัสผ่านทั้งสองช่องไม่ตรงกัน'; this.notify(); return { ok: false }; }
+    if (this._users.some(u => u.email.toLowerCase() === e)) { this._error = 'อีเมลนี้ถูกใช้งานแล้ว'; this.notify(); return { ok: false }; }
+
+    this._users.push({ name: n, email: e, password: p });
+    this._success = 'สมัครสมาชิกสำเร็จ กรุณาเข้าสู่ระบบ';
+    this._mode = 'login';
+    this.notify();
+    return { ok: true };
+  }
+}
+
+/* =========================
+   VIEW: AuthView
+   ========================= */
+class AuthView {
+  constructor() {
+    this.app = document.getElementById('app');
+    this.handlers = {};
+  }
+  bind(name, fn) { this.handlers[name] = fn; }
+  _h(name, ...args) { if (typeof this.handlers[name] === 'function') return this.handlers[name](...args); }
+
+  render(model) {
+    const mode = model.getMode();
+    const error = model.getError();
+    const success = model.getSuccess();
+
+    let html = '<div class="auth-wrap">';
+    html += '<div class="auth-tabs">';
+    html += '<button class="auth-tab' + (mode === 'login' ? ' active' : '') + '" id="tabLogin">เข้าสู่ระบบ</button>';
+    html += '<button class="auth-tab' + (mode === 'register' ? ' active' : '') + '" id="tabRegister">สมัครสมาชิก</button>';
+    html += '</div>';
+    html += '<div class="auth-panel">';
+
+    if (error) html += '<div class="msg err">' + this._esc(error) + '</div>';
+    if (success) html += '<div class="msg ok">' + this._esc(success) + '</div>';
+
+    if (mode === 'login') {
+      html += '<div class="form-row"><label>อีเมล</label><input type="email" id="loginEmail" placeholder="example@mail.com"></div>';
+      html += '<div class="form-row"><label>รหัสผ่าน</label><input type="password" id="loginPassword" placeholder="รหัสผ่าน"></div>';
+      html += '<button class="btn-submit" id="loginBtn">เข้าสู่ระบบ</button>';
+      html += '<div class="hint">ยังไม่มีบัญชี? กดแท็บ "สมัครสมาชิก" ด้านบน</div>';
+    } else {
+      html += '<div class="form-row"><label>ชื่อ-นามสกุล</label><input type="text" id="regName" placeholder="ชื่อที่ใช้รับสินค้า"></div>';
+      html += '<div class="form-row"><label>อีเมล</label><input type="email" id="regEmail" placeholder="example@mail.com"></div>';
+      html += '<div class="form-row"><label>รหัสผ่าน (อย่างน้อย 6 ตัว)</label><input type="password" id="regPassword" placeholder="รหัสผ่าน"></div>';
+      html += '<div class="form-row"><label>ยืนยันรหัสผ่าน</label><input type="password" id="regPassword2" placeholder="กรอกรหัสผ่านอีกครั้ง"></div>';
+      html += '<button class="btn-submit" id="registerBtn">สมัครสมาชิก</button>';
+      html += '<div class="hint">สมัครแล้วระบบจะพาไปหน้าเข้าสู่ระบบ จากนั้นกรอกอีเมลและรหัสผ่านเพื่อเข้าใช้งาน</div>';
+    }
+
+    html += '</div>'; // panel
+
+    html += '<div class="auth-demo">';
+    html += '<strong>บัญชีทดลอง</strong>';
+    html += '<table>';
+    html += '<tr><td>somchai@mail.com</td><td>รหัสผ่าน: 123456 (สมชาย)</td></tr>';
+    html += '<tr><td>malee@mail.com</td><td>รหัสผ่าน: 123456 (มาลี)</td></tr>';
+    html += '</table>';
+    html += '</div>';
+
+    html += '</div>'; // wrap
+
+    this.app.innerHTML = html;
+
+    document.getElementById('tabLogin').addEventListener('click', () => this._h('setMode', 'login'));
+    document.getElementById('tabRegister').addEventListener('click', () => this._h('setMode', 'register'));
+
+    if (mode === 'login') {
+      document.getElementById('loginBtn').addEventListener('click', () => {
+        this._h('login', document.getElementById('loginEmail').value, document.getElementById('loginPassword').value);
+      });
+      document.getElementById('loginPassword').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') this._h('login', document.getElementById('loginEmail').value, document.getElementById('loginPassword').value);
+      });
+    } else {
+      document.getElementById('registerBtn').addEventListener('click', () => {
+        this._h('register',
+          document.getElementById('regName').value,
+          document.getElementById('regEmail').value,
+          document.getElementById('regPassword').value,
+          document.getElementById('regPassword2').value
+        );
+      });
+    }
+  }
+
+  goToShop(user) {
+    const url = 'index.html?user=' + encodeURIComponent(user.name) + '&email=' + encodeURIComponent(user.email);
+    window.location.href = url;
+  }
+
+  _esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+}
+/* =========================
+   CONTROLLER: AuthController
+   ========================= */
+class AuthController {
+  constructor(model, view) {
+    this.model = model;
+    this.view = view;
+  }
+  init() {
+    this.view.bind('setMode', (mode) => this.model.setMode(mode));
+    this.view.bind('login', (email, password) => {
+      const result = this.model.login(email, password);
+      if (result.ok) {
+        this.view.goToShop(result.user);
+      }
+    });
+    this.view.bind('register', (name, email, password, confirmPassword) => {
+      this.model.register(name, email, password, confirmPassword);
+    });
+
+    this.model.subscribe(() => this.view.render(this.model));
+    this.view.render(this.model);
+  }
+}
+
+(function () {
+  const model = new AuthModel();
+  const view = new AuthView();
+  const controller = new AuthController(model, view);
+  controller.init();
+})();
+</script>
+</body>
+</html>

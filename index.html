@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1024">
+  <title>ครัวหน้าบ้าน - ของสด ของใช้ ส่งทุกเช้า</title>
+  <link rel="icon" href="images/shop.ico">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="header">
+    <div class="logo">
+      <div class="brand">ครัวหน้าบ้าน</div>
+      <div class="tagline">ของสด ของใช้ ส่งทุกเช้า</div>
+    </div>
+    <div class="toplinks" id="toplinks"></div>
+    <div class="cartbar" id="cartbar"></div>
+  </div>
+
+  <div id="menu">
+    <ul id="menuList">
+      <li><a href="#" data-nav="home" class="active">หน้าแรก</a></li>
+      <li><a href="#" data-nav="cat" data-cat="ของสด">ของสด</a></li>
+      <li><a href="#" data-nav="cat" data-cat="ของแห้ง">ของแห้ง</a></li>
+      <li><a href="#" data-nav="cat" data-cat="เครื่องดื่ม">เครื่องดื่ม</a></li>
+      <li><a href="#" data-nav="cat" data-cat="ของใช้ในบ้าน">ของใช้ในบ้าน</a></li>
+      <li><a href="#" data-nav="contact">ติดต่อร้าน</a></li>
+    </ul>
+  </div>
+
+  <div id="wrapper">
+    <div id="content">
+      <div id="sidebar">
+        <div class="sidebox">
+          <h3>หมวดสินค้า</h3>
+          <div class="inner">
+            <ul id="categoryList"></ul>
+          </div>
+        </div>
+        <div class="sidebox">
+          <h3>ตะกร้าสินค้า</h3>
+          <div class="inner" id="cartBox"></div>
+        </div>
+        <div class="sidebox">
+          <h3>บริการของเรา</h3>
+          <div class="inner">
+            <ul>
+              <li><a href="#" id="infoDelivery">รอบจัดส่ง</a></li>
+              <li><a href="#" id="infoPayment">วิธีชำระเงิน</a></li>
+              <li><a href="#" id="infoContact">ติดต่อเรา</a></li>
+            </ul>
+            <div id="infoText" style="margin-top:8px;font-size:11px;color:#666;line-height:1.7;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="main">
+        <div id="app"></div>
+      </div>
+      <div class="clear"></div>
+    </div>
+  </div>
+
+  <div id="footer">
+    <div class="copy">&copy; 2026 ครัวหน้าบ้าน - ของสด ของใช้ ส่งทุกเช้า</div>
+    <div>โทร 089-000-0000 | Line: @kruanabaan | เปิดรับออเดอร์ทุกวัน 06:00 - 18:00 น.</div>
+    <div>ส่งรอบเช้า 08:00-10:00 น. และรอบบ่าย 14:00-16:00 น.</div>
+  </div>
+
+<script>
+/* =========================
+   Observable (pub/sub)
+   ========================= */
+class Observable {
+  constructor() { this._observers = []; }
+  subscribe(fn) { this._observers.push(fn); }
+  notify(data) { this._observers.forEach(fn => fn(data)); }
+}
+
+/* =========================
+   MODEL: ProductModel
+   ========================= */
+class ProductModel extends Observable {
+  constructor() {
+    super();
+    this._products = [
+      { id: 1,  name: 'ไข่ไก่สด เบอร์ 2 (10 ฟอง)', category: 'ของสด',      price: 55,  oldPrice: 65,  stock: 24, unit: 'แผง',  emoji: '🥚', desc: 'ไข่ไก่สดใหม่จากฟาร์ม คัดขนาดเบอร์ 2 เหมาะสำหรับทอด ต้ม และทำเบเกอรี่ง่าย ๆ' },
+      { id: 2,  name: 'หมูสันคอสด',              category: 'ของสด',      price: 149, oldPrice: 169, stock: 12, unit: 'กก.',  emoji: '🥩', desc: 'หมูสันคอสด สะอาด แล่ใหม่ทุกเช้า เหมาะสำหรับย่าง ปิ้ง หรือทำเมนูผัด' },
+      { id: 3,  name: 'กุ้งขาวสด',               category: 'ของสด',      price: 189, oldPrice: 0,   stock: 8,  unit: 'กก.',  emoji: '🦐', desc: 'กุ้งขาวสดตัวโต เนื้อแน่น สดจากตลาดเช้า เหมาะสำหรับต้มยำ ผัด หรือย่าง' },
+      { id: 4,  name: 'ผักคะน้า',                category: 'ของสด',      price: 25,  oldPrice: 0,   stock: 30, unit: 'กำ',   emoji: '🥬', desc: 'ผักคะน้าสด กรอบ เขียวสวย ล้างสะอาดพร้อมปรุง เหมาะสำหรับผัดน้ำมันหอย' },
+      { id: 5,  name: 'ข้าวหอมมะลิ 5 กก.',       category: 'ของแห้ง',    price: 165, oldPrice: 189, stock: 15, unit: 'ถุง',  emoji: '🍚', desc: 'ข้าวหอมมะลิแท้ 100% เมล็ดสวย หุงขึ้นหม้อ หอมนุ่ม อร่อยทุกมื้อ' },
+      { id: 6,  name: 'น้ำปลาแท้ 700 มล.',       category: 'ของแห้ง',    price: 42,  oldPrice: 0,   stock: 20, unit: 'ขวด',  emoji: '🫗', desc: 'น้ำปลาแท้ กลิ่นหอม รสเค็มกลมกล่อม เครื่องปรุงคู่ครัวไทย' },
+      { id: 7,  name: 'น้ำมันพืช 1 ลิตร',        category: 'ของแห้ง',    price: 59,  oldPrice: 0,   stock: 18, unit: 'ขวด',  emoji: '🛢️', desc: 'น้ำมันพืชคุณภาพดี เหมาะสำหรับทอดและผัด ทนความร้อนได้ดี' },
+      { id: 8,  name: 'บะหมี่กึ่งสำเร็จรูป (แพ็ก 6)', category: 'ของแห้ง', price: 38,  oldPrice: 45,  stock: 40, unit: 'แพ็ก', emoji: '🍜', desc: 'บะหมี่กึ่งสำเร็จรูป แพ็กประหยัด 6 ซอง อิ่มอร่อยสะดวกทุกเวลา' },
+      { id: 9,  name: 'น้ำดื่มแพ็ก 6 ขวด',        category: 'เครื่องดื่ม', price: 35,  oldPrice: 0,   stock: 50, unit: 'แพ็ก', emoji: '💧', desc: 'น้ำดื่มสะอาด ขวดขนาดพกพา แพ็ก 6 ขวด สดชื่นได้ทุกที่' },
+      { id: 10, name: 'นม UHT รสจืด (แพ็ก 4)',    category: 'เครื่องดื่ม', price: 52,  oldPrice: 58,  stock: 25, unit: 'แพ็ก', emoji: '🥛', desc: 'นมยูเอชทีรสจืด แพ็ก 4 กล่อง อุดมไปด้วยแคลเซียม ดื่มง่ายได้ทุกวัย' },
+      { id: 11, name: 'กาแฟสำเร็จรูป 3-in-1 (10 ซอง)', category: 'เครื่องดื่ม', price: 79, oldPrice: 0, stock: 22, unit: 'ถุง', emoji: '☕', desc: 'กาแฟ 3-in-1 หอมเข้ม หวานมันกำลังดี พร้อมดื่มทุกเช้า' },
+      { id: 12, name: 'น้ำส้ม 100% 1 ลิตร',      category: 'เครื่องดื่ม', price: 69,  oldPrice: 79,  stock: 16, unit: 'กล่อง', emoji: '🧃', desc: 'น้ำส้มแท้ 100% ไม่เติมน้ำตาล รสชาติสดชื่น วิตามินซีสูง' },
+      { id: 13, name: 'น้ำยาล้างจาน 750 มล.',    category: 'ของใช้ในบ้าน', price: 39,  oldPrice: 0,   stock: 20, unit: 'ขวด', emoji: '🧴', desc: 'น้ำยาล้างจาน ขจัดคราบมัน กลิ่นหอมสดชื่น อ่อนโยนต่อมือ' },
+      { id: 14, name: 'ถุงขยะ 24x28 นิ้ว (20 ใบ)', category: 'ของใช้ในบ้าน', price: 35, oldPrice: 0,   stock: 35, unit: 'แพ็ก', emoji: '🗑️', desc: 'ถุงขยะเหนียวทน ไม่รั่วง่าย ขนาดกำลังดีสำหรับถังขยะทั่วไป' },
+      { id: 15, name: 'กระดาษทิชชู (แพ็ก 6 ม้วน)', category: 'ของใช้ในบ้าน', price: 89, oldPrice: 99,  stock: 0,  unit: 'แพ็ก', emoji: '🧻', desc: 'กระดาษทิชชูหนานุ่ม ซึมซับดี แพ็ก 6 ม้วน คุ้มค่า ใช้ได้นาน' }
+    ];
+  }
+  getAll() { return this._products.map(p => ({ ...p })); }
+  getById(id) {
+    const p = this._products.find(x => x.id === id);
+    return p ? { ...p } : null;
+  }
+  getCategories() {
+    const cats = [];
+    this._products.forEach(p => { if (!cats.includes(p.category)) cats.push(p.category); });
+    return cats;
+  }
+  filter(category, query) {
+    const q = (query || '').trim().toLowerCase();
+    return this._products.filter(p => {
+      const matchCat = !category || category === 'ทั้งหมด' || p.category === category;
+      const matchQ = !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+      return matchCat && matchQ;
+    }).map(p => ({ ...p }));
+  }
+  deductStock(items) {
+    // items: [{id, qty}]
+    for (const it of items) {
+      const p = this._products.find(x => x.id === it.id);
+      if (!p || p.stock < it.qty) return false;
+    }
+    for (const it of items) {
+      const p = this._products.find(x => x.id === it.id);
+      p.stock -= it.qty;
+    }
+    this.notify(this.getAll());
+    return true;
+  }
+}
+/* =========================
+   MODEL: CartModel
+   ========================= */
+class CartModel extends Observable {
+  constructor(productModel) {
+    super();
+    this._productModel = productModel;
+    this._items = []; // {id, qty}
+    this._lastOrder = null;
+  }
+  getItems() {
+    return this._items.map(it => {
+      const p = this._productModel.getById(it.id);
+      return { ...it, name: p ? p.name : '', price: p ? p.price : 0, unit: p ? p.unit : '', stock: p ? p.stock : 0, emoji: p ? p.emoji : '' };
+    });
+  }
+  getCount() { return this._items.reduce((s, it) => s + it.qty, 0); }
+  getSubtotal() {
+    return this._items.reduce((s, it) => {
+      const p = this._productModel.getById(it.id);
+      return s + (p ? p.price * it.qty : 0);
+    }, 0);
+  }
+  getShipping() {
+    const sub = this.getSubtotal();
+    if (sub === 0) return 0;
+    return sub >= 300 ? 0 : 25;
+  }
+  getTotal() { return this.getSubtotal() + this.getShipping(); }
+  getRemainingForFreeShip() {
+    const sub = this.getSubtotal();
+    if (sub === 0 || sub >= 300) return 0;
+    return 300 - sub;
+  }
+  getLastOrder() { return this._lastOrder; }
+  clearLastOrder() { this._lastOrder = null; }
+
+  add(id) {
+    const p = this._productModel.getById(id);
+    if (!p || p.stock <= 0) return { ok: false, reason: 'out' };
+    const found = this._items.find(it => it.id === id);
+    const currentQty = found ? found.qty : 0;
+    if (currentQty >= p.stock) return { ok: false, reason: 'max' };
+    if (found) found.qty += 1;
+    else this._items.push({ id: id, qty: 1 });
+    this.notify();
+    return { ok: true };
+  }
+  decrease(id) {
+    const found = this._items.find(it => it.id === id);
+    if (!found) return;
+    found.qty -= 1;
+    if (found.qty <= 0) this._items = this._items.filter(it => it.id !== id);
+    this.notify();
+  }
+  remove(id) {
+    this._items = this._items.filter(it => it.id !== id);
+    this.notify();
+  }
+  clear() { this._items = []; this.notify(); }
+
+  canCheckout() { return this._items.length > 0; }
+
+  checkout(customer) {
+    // customer: { name, phone, address, slot, note }
+    if (this._items.length === 0) return { ok: false, error: 'ตะกร้าว่างเปล่า' };
+    // validate stock
+    for (const it of this._items) {
+      const p = this._productModel.getById(it.id);
+      if (!p) return { ok: false, error: 'มีสินค้าบางรายการไม่อยู่ในระบบแล้ว' };
+      if (p.stock < it.qty) return { ok: false, error: 'สินค้า "' + p.name + '" คงเหลือไม่พอ' };
+    }
+    const name = (customer.name || '').trim();
+    const phone = (customer.phone || '').trim();
+    const address = (customer.address || '').trim();
+    const slot = (customer.slot || '').trim();
+    if (!name) return { ok: false, error: 'กรุณากรอกชื่อผู้รับ' };
+    if (!phone) return { ok: false, error: 'กรุณากรอกเบอร์โทรศัพท์' };
+    if (!/^[0-9\-+ ]{9,15}$/.test(phone)) return { ok: false, error: 'รูปแบบเบอร์โทรศัพท์ไม่ถูกต้อง' };
+    if (!address) return { ok: false, error: 'กรุณากรอกที่อยู่จัดส่ง' };
+    if (!slot) return { ok: false, error: 'กรุณาเลือกรอบจัดส่ง' };
+
+    // snapshot
+    const orderItems = this.getItems().map(it => ({ id: it.id, name: it.name, qty: it.qty, price: it.price, unit: it.unit }));
+    const subtotal = this.getSubtotal();
+    const shipping = this.getShipping();
+    const total = this.getTotal();
+
+    // deduct stock
+    const deducted = this._productModel.deductStock(this._items.map(it => ({ id: it.id, qty: it.qty })));
+    if (!deducted) return { ok: false, error: 'สต๊อกสินค้าเปลี่ยนแปลง กรุณาลองใหม่' };
+
+    const orderId = 'YM' + String(Math.floor(1000 + Math.random() * 9000));
+    this._lastOrder = {
+      orderId, name, phone, address, slot,
+      note: (customer.note || '').trim(),
+      items: orderItems, subtotal, shipping, total,
+      createdAt: new Date()
+    };
+    this._items = [];
+    this.notify();
+    return { ok: true, order: this._lastOrder };
+  }
+}
+
+/* =========================
+   MODEL: FilterModel
+   ========================= */
+class FilterModel extends Observable {
+  constructor() {
+    super();
+    this._category = 'ทั้งหมด';
+    this._query = '';
+  }
+  getCategory() { return this._category; }
+  getQuery() { return this._query; }
+  setCategory(cat) { this._category = cat || 'ทั้งหมด'; this.notify(); }
+  setQuery(q) { this._query = q || ''; this.notify(); }
+  reset() { this._category = 'ทั้งหมด'; this._query = ''; this.notify(); }
+}
+
+/* =========================
+   MODEL: RouteModel
+   ========================= */
+class RouteModel extends Observable {
+  constructor() {
+    super();
+    this._page = 'list'; // 'list' | 'detail' | 'checkout' | 'success' | 'contact'
+    this._selectedProductId = null;
+  }
+  getPage() { return this._page; }
+  getSelectedProductId() { return this._selectedProductId; }
+  goList() { this._page = 'list'; this._selectedProductId = null; this.notify(); }
+  goDetail(id) { this._page = 'detail'; this._selectedProductId = id; this.notify(); }
+  goCheckout() { this._page = 'checkout'; this.notify(); }
+  goSuccess() { this._page = 'success'; this.notify(); }
+  goContact() { this._page = 'contact'; this._selectedProductId = null; this.notify(); }
+}
+
+/* =========================
+   MODEL: SessionModel
+   ========================= */
+class SessionModel extends Observable {
+  constructor() {
+    super();
+    this._user = null; // { name, email }
+    this._loadFromUrl();
+  }
+  _loadFromUrl() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const name = params.get('user');
+      const email = params.get('email') || '';
+      if (name && name.trim()) {
+        this._user = { name: name.trim(), email: email.trim() };
+      }
+    } catch (e) { /* ignore */ }
+  }
+  getUser() { return this._user ? { ...this._user } : null; }
+  isLoggedIn() { return !!this._user; }
+  logout() {
+    this._user = null;
+    // remove user param from URL without reload
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('user');
+      url.searchParams.delete('email');
+      window.history.replaceState({}, '', url.toString());
+    } catch (e) { /* ignore */ }
+    this.notify();
+  }
+  loginUrl() { return 'login.html'; }
+}
+/* =========================
+   VIEW: ShopView
+   ========================= */
+class ShopView {
+  constructor() {
+    this.app = document.getElementById('app');
+    this.cartBox = document.getElementById('cartBox');
+    this.categoryList = document.getElementById('categoryList');
+    this.toplinks = document.getElementById('toplinks');
+    this.cartbar = document.getElementById('cartbar');
+    this.menuList = document.getElementById('menuList');
+    this.infoText = document.getElementById('infoText');
+    this.handlers = {};
+  }
+  bind(name, fn) { this.handlers[name] = fn; }
+  _h(name, ...args) { if (typeof this.handlers[name] === 'function') return this.handlers[name](...args); }
+
+  renderTop(session, cart) {
+    const user = session.getUser();
+    if (user) {
+      this.toplinks.innerHTML = '<span class="welcome">สวัสดี, <strong>' + this._esc(user.name) + '</strong></span>' +
+        '<a href="#" id="logoutLink">ออกจากระบบ</a>';
+      const logout = document.getElementById('logoutLink');
+      if (logout) logout.addEventListener('click', (e) => { e.preventDefault(); this._h('logout'); });
+    } else {
+      this.toplinks.innerHTML = '<a href="login.html" id="loginLink">เข้าสู่ระบบ / สมัครสมาชิก</a>';
+    }
+    const count = cart.getCount();
+    const total = cart.getSubtotal();
+    this.cartbar.innerHTML = 'ตะกร้า: <span>' + count + '</span> รายการ | รวม <span>' + this._money(total) + '</span> บาท';
+  }
+
+  renderMenu(activeCategory, page) {
+    const links = this.menuList.querySelectorAll('a[data-nav]');
+    links.forEach(a => {
+      a.classList.remove('active');
+      const nav = a.getAttribute('data-nav');
+      if (nav === 'home' && page === 'list' && (!activeCategory || activeCategory === 'ทั้งหมด')) a.classList.add('active');
+      if (nav === 'cat' && page === 'list' && a.getAttribute('data-cat') === activeCategory) a.classList.add('active');
+      if (nav === 'contact' && page === 'contact') a.classList.add('active');
+    });
+  }
+
+  renderCategories(categories, activeCategory) {
+    const items = ['ทั้งหมด'].concat(categories);
+    this.categoryList.innerHTML = items.map(cat => {
+      const active = cat === activeCategory ? ' class="active-cat"' : '';
+      return '<li><a href="#" data-cat="' + this._esc(cat) + '"' + active + '>' + this._esc(cat) + '</a></li>';
+    }).join('');
+    this.categoryList.querySelectorAll('a[data-cat]').forEach(a => {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        this._h('selectCategory', a.getAttribute('data-cat'));
+      });
+    });
+  }
+
+  renderCart(cart, session) {
+    const items = cart.getItems();
+    if (items.length === 0) {
+      this.cartBox.innerHTML = '<div class="cart-empty">ยังไม่มีสินค้าในตะกร้า</div>' +
+        '<div class="cart-sum"><div class="ship-note">ส่งฟรีเมื่อซื้อครบ 300 บาท</div></div>';
+      return;
+    }
+    let html = '';
+    items.forEach(it => {
+      html += '<div class="cart-line">' +
+        '<span class="cname">' + this._esc(it.emoji) + ' ' + this._esc(it.name) + '</span>' +
+        '<div class="crow">' +
+          '<span class="cqty">' +
+            '<button class="qtybtn" data-dec="' + it.id + '">-</button>' +
+            '<span>' + it.qty + '</span>' +
+            '<button class="qtybtn" data-inc="' + it.id + '">+</button>' +
+          '</span>' +
+          '<span class="cprice">' + this._money(it.price * it.qty) + ' บ.' +
+            '<span class="cremove" data-rem="' + it.id + '" title="เอาออก">x</span>' +
+          '</span>' +
+        '</div>' +
+      '</div>';
+    });
+
+    const subtotal = cart.getSubtotal();
+    const shipping = cart.getShipping();
+    const total = cart.getTotal();
+    const remain = cart.getRemainingForFreeShip();
+
+    html += '<div class="cart-sum">';
+    html += '<div class="row"><span>รวมสินค้า</span><span>' + this._money(subtotal) + ' บาท</span></div>';
+    html += '<div class="row"><span>ค่าส่ง</span><span>' + (shipping === 0 ? '<span style="color:#2e7d32;">ส่งฟรี</span>' : this._money(shipping) + ' บาท') + '</span></div>';
+    html += '<div class="row total"><span>ยอดสุทธิ</span><span class="val">' + this._money(total) + ' บาท</span></div>';
+    if (remain > 0) {
+      html += '<div class="ship-note">ซื้ออีก ' + this._money(remain) + ' บาท ส่งฟรี</div>';
+    } else {
+      html += '<div class="ship-note free">ออเดอร์นี้ส่งฟรี!</div>';
+    }
+    const loggedIn = session.isLoggedIn();
+    html += '<button class="btn-order" id="goCheckoutBtn">' + (loggedIn ? 'ยืนยันสั่งซื้อ' : 'เข้าสู่ระบบเพื่อสั่งซื้อ') + '</button>';
+    html += '</div>';
+
+    this.cartBox.innerHTML = html;
+    this.cartBox.querySelectorAll('[data-inc]').forEach(btn => btn.addEventListener('click', () => this._h('addToCart', parseInt(btn.getAttribute('data-inc'),10))));
+    this.cartBox.querySelectorAll('[data-dec]').forEach(btn => btn.addEventListener('click', () => this._h('decreaseCart', parseInt(btn.getAttribute('data-dec'),10))));
+    this.cartBox.querySelectorAll('[data-rem]').forEach(btn => btn.addEventListener('click', () => this._h('removeFromCart', parseInt(btn.getAttribute('data-rem'),10))));
+    const go = document.getElementById('goCheckoutBtn');
+    if (go) go.addEventListener('click', () => this._h('goCheckout'));
+  }
+
+  renderList(products, filterModel) {
+    const cat = filterModel.getCategory();
+    const q = filterModel.getQuery();
+    const title = (cat && cat !== 'ทั้งหมด') ? cat : 'สินค้าทั้งหมด';
+    let html = '';
+    html += '<div class="page-head">';
+    html += '<h1>' + this._esc(title) + '</h1>';
+    html += '<p>ของสดและของใช้คุณภาพดี เลือกง่าย ส่งถึงบ้าน</p>';
+    html += '<div class="count">' + products.length + ' รายการ</div>';
+    html += '</div>';
+
+    html += '<div class="searchbar">';
+    html += '<input type="text" id="searchInput" placeholder="ค้นหาสินค้า..." value="' + this._esc(q) + '">';
+    html += '<button id="searchBtn">ค้นหา</button>';
+    if (q) html += '<button id="clearSearchBtn" class="clear-search">ล้าง</button>';
+    html += '</div>';
+
+    html += '<div id="items">';
+    if (products.length === 0) {
+      html += '<div class="no-result">ไม่พบสินค้าที่ตรงกับคำค้นหา</div>';
+    } else {
+      products.forEach(p => {
+        html += '<div class="item">';
+        html += '  <div class="thumb">' + this._esc(p.emoji);
+        if (p.stock <= 0) html += '<span class="badge out">ของหมด</span>';
+        else if (p.oldPrice && p.oldPrice > p.price) html += '<span class="badge">ลดราคา</span>';
+        html += '  </div>';
+        html += '  <h4>' + this._esc(p.name) + '</h4>';
+        html += '  <div class="meta">' + this._esc(p.category) + '</div>';
+        html += '  <div class="price">' + this._money(p.price) + ' <span class="unit">บาท / ' + this._esc(p.unit) + '</span>';
+        if (p.oldPrice && p.oldPrice > p.price) html += '<span class="old">' + this._money(p.oldPrice) + '</span>';
+        html += '  </div>';
+        html += '  <div class="actions">';
+        html += '    <button class="view" data-view="' + p.id + '">ดู</button>';
+        if (p.stock > 0) {
+          html += '    <button class="buy" data-buy="' + p.id + '">ซื้อ</button>';
+        } else {
+          html += '    <button class="buy" disabled>หมด</button>';
+        }
+        html += '  </div>';
+        html += '</div>';
+      });
+    }
+    html += '</div>';
+
+    this.app.innerHTML = html;
+
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const doSearch = () => this._h('search', searchInput.value);
+    if (searchBtn) searchBtn.addEventListener('click', doSearch);
+    if (searchInput) searchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') doSearch(); });
+    if (clearSearchBtn) clearSearchBtn.addEventListener('click', () => { this._h('search', ''); });
+
+    this.app.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => this._h('viewProduct', parseInt(btn.getAttribute('data-view'),10))));
+    this.app.querySelectorAll('[data-buy]').forEach(btn => btn.addEventListener('click', () => this._h('addToCart', parseInt(btn.getAttribute('data-buy'),10))));
+  }
+  renderDetail(product) {
+    if (!product) {
+      this.app.innerHTML = '<div class="no-result">ไม่พบสินค้า <a href="#" id="backToList">กลับหน้าร้าน</a></div>';
+      const b = document.getElementById('backToList');
+      if (b) b.addEventListener('click', (e) => { e.preventDefault(); this._h('goList'); });
+      return;
+    }
+    let html = '<div class="detail">';
+    html += '<a class="detail-back" id="backToList">&larr; กลับไปหน้ารายการสินค้า</a>';
+    html += '<div class="detail-card">';
+    html += '  <div class="detail-thumb">' + this._esc(product.emoji) + '</div>';
+    html += '  <div class="detail-info">';
+    html += '    <h2>' + this._esc(product.name) + '</h2>';
+    html += '    <div class="dcat">หมวด: ' + this._esc(product.category) + '</div>';
+    html += '    <div class="dprice">' + this._money(product.price) + ' <span class="unit">บาท / ' + this._esc(product.unit) + '</span>';
+    if (product.oldPrice && product.oldPrice > product.price) html += '<span class="old">' + this._money(product.oldPrice) + ' บาท</span>';
+    html += '    </div>';
+    html += '    <div class="desc">' + this._esc(product.desc) + '</div>';
+    if (product.stock > 0) {
+      html += '    <div class="stock">คงเหลือ ' + product.stock + ' ' + this._esc(product.unit) + '</div>';
+      html += '    <button class="btn-buy-lg" id="detailBuyBtn">ใส่ตะกร้า</button>';
+    } else {
+      html += '    <div class="stock out">สินค้าหมดชั่วคราว</div>';
+      html += '    <button class="btn-buy-lg" disabled>ของหมด</button>';
+    }
+    html += '  </div>';
+    html += '</div></div>';
+    this.app.innerHTML = html;
+    document.getElementById('backToList').addEventListener('click', (e) => { e.preventDefault(); this._h('goList'); });
+    const buy = document.getElementById('detailBuyBtn');
+    if (buy) buy.addEventListener('click', () => this._h('addToCart', product.id));
+  }
+
+  renderCheckout(cart, session, errorMsg) {
+    const user = session.getUser();
+    const items = cart.getItems();
+    if (items.length === 0) {
+      this.app.innerHTML = '<div class="page-head"><h1>ยืนยันสั่งซื้อ</h1><p>ยังไม่มีสินค้าในตะกร้า</p></div>' +
+        '<p><a href="#" id="backToList">กลับไปเลือกสินค้า</a></p>';
+      document.getElementById('backToList').addEventListener('click', (e)=>{e.preventDefault(); this._h('goList');});
+      return;
+    }
+    let html = '';
+    html += '<div class="page-head"><h1>ยืนยันสั่งซื้อ</h1><p>ตรวจสอบรายการและกรอกข้อมูลจัดส่ง</p></div>';
+    html += '<div class="checkout">';
+    html += '<h3>สรุปรายการ</h3>';
+    html += '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:12px;">';
+    html += '<tr style="border-bottom:1px solid #ddd;"><th style="text-align:left;padding:6px 4px;">สินค้า</th><th style="text-align:center;padding:6px 4px;">จำนวน</th><th style="text-align:right;padding:6px 4px;">รวม</th></tr>';
+    items.forEach(it => {
+      html += '<tr style="border-bottom:1px dotted #e2e0d0;">' +
+        '<td style="padding:6px 4px;">' + this._esc(it.emoji) + ' ' + this._esc(it.name) + '</td>' +
+        '<td style="text-align:center;padding:6px 4px;">' + it.qty + '</td>' +
+        '<td style="text-align:right;padding:6px 4px;">' + this._money(it.price * it.qty) + ' บ.</td>' +
+      '</tr>';
+    });
+    html += '</table>';
+    html += '<div style="font-size:13px;margin-bottom:14px;">';
+    html += '<div style="display:flex;justify-content:space-between;padding:3px 0;"><span>รวมสินค้า</span><span>' + this._money(cart.getSubtotal()) + ' บาท</span></div>';
+    html += '<div style="display:flex;justify-content:space-between;padding:3px 0;"><span>ค่าส่ง</span><span>' + (cart.getShipping()===0?'<span style="color:#2e7d32;">ส่งฟรี</span>':this._money(cart.getShipping())+' บาท') + '</span></div>';
+    html += '<div style="display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid #ccc;font-weight:bold;"><span>ยอดสุทธิ</span><span style="color:#E9410E;">' + this._money(cart.getTotal()) + ' บาท</span></div>';
+    html += '</div>';
+
+    if (!user) {
+      html += '<div class="msg err">กรุณาเข้าสู่ระบบก่อนยืนยันสั่งซื้อ</div>';
+      html += '<p style="margin-top:10px;"><a href="login.html">ไปหน้าเข้าสู่ระบบ</a> หรือ <a href="#" id="backToList">กลับหน้าร้าน</a></p>';
+      html += '</div>';
+      this.app.innerHTML = html;
+      const b = document.getElementById('backToList');
+      if (b) b.addEventListener('click',(e)=>{e.preventDefault(); this._h('goList');});
+      return;
+    }
+
+    html += '<h3>ข้อมูลจัดส่ง</h3>';
+    if (errorMsg) html += '<div class="msg err" id="checkoutErr">' + this._esc(errorMsg) + '</div>';
+    html += '<div class="form-grid">';
+    html += '  <div class="form-row"><label>ชื่อผู้รับ *</label><input type="text" id="ckName" value="' + this._esc(user.name) + '"></div>';
+    html += '  <div class="form-row"><label>เบอร์โทรศัพท์ *</label><input type="text" id="ckPhone" placeholder="เช่น 0890000000"></div>';
+    html += '</div>';
+    html += '<div class="form-row"><label>ที่อยู่จัดส่ง *</label><textarea id="ckAddress" placeholder="บ้านเลขที่ ถนน ซอย แขวง/ตำบล เขต/อำเภอ จังหวัด"></textarea></div>';
+    html += '<div class="form-grid">';
+    html += '  <div class="form-row"><label>รอบจัดส่ง *</label><select id="ckSlot">' +
+      '<option value="">-- เลือกรอบจัดส่ง --</option>' +
+      '<option value="รอบเช้า 08:00-10:00 น.">รอบเช้า 08:00-10:00 น.</option>' +
+      '<option value="รอบบ่าย 14:00-16:00 น.">รอบบ่าย 14:00-16:00 น.</option>' +
+      '</select></div>';
+    html += '  <div class="form-row"><label>หมายเหตุ (ถ้ามี)</label><input type="text" id="ckNote" placeholder="เช่น ฝากไว้ที่ป้อมยาม"></div>';
+    html += '</div>';
+    html += '<div class="note">* ชำระเงินปลายทาง (เงินสด) เมื่อได้รับสินค้า | ส่งฟรีเมื่อยอดซื้อครบ 300 บาท</div>';
+    html += '<div style="margin-top:14px;display:flex;gap:10px;align-items:center;">';
+    html += '  <button class="btn-buy-lg" id="confirmOrderBtn">ยืนยันสั่งซื้อ</button>';
+    html += '  <a href="#" id="backToList" style="font-size:12px;">กลับไปเลือกเพิ่ม</a>';
+    html += '</div>';
+    html += '</div>';
+
+    this.app.innerHTML = html;
+    document.getElementById('backToList').addEventListener('click',(e)=>{e.preventDefault(); this._h('goList');});
+    document.getElementById('confirmOrderBtn').addEventListener('click', ()=>{
+      this._h('confirmOrder', {
+        name: document.getElementById('ckName').value,
+        phone: document.getElementById('ckPhone').value,
+        address: document.getElementById('ckAddress').value,
+        slot: document.getElementById('ckSlot').value,
+        note: document.getElementById('ckNote').value
+      });
+    });
+  }
+
+  renderSuccess(order) {
+    if (!order) { this._h('goList'); return; }
+    let html = '<div class="page-head"><h1>สั่งซื้อเรียบร้อย</h1><p>ขอบคุณที่อุดหนุนครัวหน้าบ้าน</p></div>';
+    html += '<div class="order-success">';
+    html += '<h2>รับออเดอร์แล้ว</h2>';
+    html += '<p>เลขที่ออเดอร์ของคุณคือ</p>';
+    html += '<div class="oid">' + this._esc(order.orderId) + '</div>';
+    html += '<p>ชื่อผู้รับ: ' + this._esc(order.name) + ' | โทร: ' + this._esc(order.phone) + '</p>';
+    html += '<p>จัดส่ง: ' + this._esc(order.slot) + '</p>';
+    html += '<p>ที่อยู่: ' + this._esc(order.address) + '</p>';
+    html += '<p style="margin-top:10px;font-weight:bold;color:#547223;">ยอดชำระปลายทาง: ' + this._money(order.total) + ' บาท</p>';
+    html += '<p style="margin-top:14px;"><a href="#" id="backHome">กลับหน้าร้าน</a></p>';
+    html += '</div>';
+    this.app.innerHTML = html;
+    document.getElementById('backHome').addEventListener('click',(e)=>{e.preventDefault(); this._h('newOrder');});
+  }
+
+  renderContact() {
+    let html = '<div class="page-head"><h1>ติดต่อร้าน</h1><p>ครัวหน้าบ้าน ยินดีให้บริการ</p></div>';
+    html += '<div class="detail-card" style="float:none;">';
+    html += '<h3 style="margin-top:0;color:#547223;">ข้อมูลร้าน</h3>';
+    html += '<p style="line-height:1.9;font-size:13px;color:#555;">' +
+      '<strong>ร้านครัวหน้าบ้าน</strong><br>' +
+      'ขายของสด ของแห้ง เครื่องดื่ม และของใช้ในบ้าน<br><br>' +
+      'โทร: 089-000-0000<br>' +
+      'Line: @kruanabaan<br>' +
+      'เปิดรับออเดอร์: ทุกวัน 06:00 - 18:00 น.<br><br>' +
+      '<strong>รอบจัดส่ง</strong><br>' +
+      '- รอบเช้า 08:00-10:00 น.<br>' +
+      '- รอบบ่าย 14:00-16:00 น.<br><br>' +
+      '<strong>ค่าส่ง</strong> 25 บาท (ส่งฟรีเมื่อซื้อครบ 300 บาท)<br>' +
+      '<strong>ชำระเงิน</strong> ปลายทาง (เงินสด)' +
+      '</p>';
+    html += '<p style="margin-top:14px;"><a href="#" id="backToList">&larr; กลับหน้าร้าน</a></p>';
+    html += '</div>';
+    this.app.innerHTML = html;
+    document.getElementById('backToList').addEventListener('click',(e)=>{e.preventDefault(); this._h('goList');});
+  }
+
+  showInfo(kind) {
+    const map = {
+      delivery: '<strong>รอบจัดส่ง</strong><br>- รอบเช้า 08:00-10:00 น.<br>- รอบบ่าย 14:00-16:00 น.<br>ค่าส่ง 25 บาท ส่งฟรีเมื่อครบ 300 บาท',
+      payment: '<strong>วิธีชำระเงิน</strong><br>ชำระเงินปลายทาง (เงินสด) เมื่อได้รับสินค้า',
+      contact: '<strong>ติดต่อเรา</strong><br>โทร 089-000-0000<br>Line: @kruanabaan<br>เปิดทุกวัน 06:00-18:00 น.'
+    };
+    this.infoText.innerHTML = map[kind] || '';
+  }
+
+  _esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  _money(n) { return Number(n).toLocaleString('th-TH'); }
+}
+/* =========================
+   CONTROLLER: ShopController
+   ========================= */
+class ShopController {
+  constructor(productModel, cartModel, filterModel, routeModel, sessionModel, view) {
+    this.productModel = productModel;
+    this.cartModel = cartModel;
+    this.filterModel = filterModel;
+    this.routeModel = routeModel;
+    this.sessionModel = sessionModel;
+    this.view = view;
+    this._checkoutError = '';
+  }
+
+  init() {
+    // Bind view handlers
+    this.view.bind('selectCategory', (cat) => {
+      this.filterModel.setCategory(cat);
+      this.routeModel.goList();
+    });
+    this.view.bind('search', (q) => {
+      this.filterModel.setQuery(q);
+      this.routeModel.goList();
+    });
+    this.view.bind('addToCart', (id) => {
+      this.cartModel.add(id);
+      // stay on same page, but re-render
+      this.render();
+    });
+    this.view.bind('decreaseCart', (id) => { this.cartModel.decrease(id); this.render(); });
+    this.view.bind('removeFromCart', (id) => { this.cartModel.remove(id); this.render(); });
+    this.view.bind('viewProduct', (id) => { this.routeModel.goDetail(id); });
+    this.view.bind('goList', () => { this._checkoutError=''; this.routeModel.goList(); });
+    this.view.bind('goCheckout', () => {
+      if (!this.sessionModel.isLoggedIn()) {
+        window.location.href = 'login.html';
+        return;
+      }
+      this._checkoutError = '';
+      this.routeModel.goCheckout();
+    });
+    this.view.bind('confirmOrder', (data) => {
+      const result = this.cartModel.checkout(data);
+      if (result.ok) {
+        this._checkoutError = '';
+        this.routeModel.goSuccess();
+      } else {
+        this._checkoutError = result.error || 'ไม่สามารถสั่งซื้อได้';
+        this.render();
+      }
+    });
+    this.view.bind('newOrder', () => {
+      this.cartModel.clearLastOrder();
+      this.filterModel.reset();
+      this.routeModel.goList();
+    });
+    this.view.bind('logout', () => {
+      this.sessionModel.logout();
+      this.render();
+    });
+
+    // Menu nav
+    document.querySelectorAll('#menuList a[data-nav]').forEach(a => {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        const nav = a.getAttribute('data-nav');
+        if (nav === 'home') { this.filterModel.reset(); this.routeModel.goList(); }
+        else if (nav === 'cat') { this.filterModel.setCategory(a.getAttribute('data-cat')); this.routeModel.goList(); }
+        else if (nav === 'contact') { this.routeModel.goContact(); }
+      });
+    });
+
+    // Info links
+    document.getElementById('infoDelivery').addEventListener('click', (e)=>{ e.preventDefault(); this.view.showInfo('delivery'); });
+    document.getElementById('infoPayment').addEventListener('click', (e)=>{ e.preventDefault(); this.view.showInfo('payment'); });
+    document.getElementById('infoContact').addEventListener('click', (e)=>{ e.preventDefault(); this.view.showInfo('contact'); });
+
+    // Subscribe to model changes
+    this.productModel.subscribe(() => this.render());
+    this.cartModel.subscribe(() => this.render());
+    this.filterModel.subscribe(() => this.render());
+    this.routeModel.subscribe(() => this.render());
+    this.sessionModel.subscribe(() => this.render());
+
+    this.render();
+  }
+
+  render() {
+    const page = this.routeModel.getPage();
+    const activeCat = this.filterModel.getCategory();
+
+    this.view.renderTop(this.sessionModel, this.cartModel);
+    this.view.renderMenu(activeCat, page);
+    this.view.renderCategories(this.productModel.getCategories(), activeCat);
+    this.view.renderCart(this.cartModel, this.sessionModel);
+
+    if (page === 'list') {
+      const products = this.productModel.filter(this.filterModel.getCategory(), this.filterModel.getQuery());
+      this.view.renderList(products, this.filterModel);
+    } else if (page === 'detail') {
+      const product = this.productModel.getById(this.routeModel.getSelectedProductId());
+      this.view.renderDetail(product);
+    } else if (page === 'checkout') {
+      this.view.renderCheckout(this.cartModel, this.sessionModel, this._checkoutError);
+    } else if (page === 'success') {
+      this.view.renderSuccess(this.cartModel.getLastOrder());
+    } else if (page === 'contact') {
+      this.view.renderContact();
+    }
+  }
+}
+
+/* =========================
+   Bootstrap
+   ========================= */
+(function () {
+  const productModel = new ProductModel();
+  const cartModel = new CartModel(productModel);
+  const filterModel = new FilterModel();
+  const routeModel = new RouteModel();
+  const sessionModel = new SessionModel();
+  const view = new ShopView();
+  const controller = new ShopController(productModel, cartModel, filterModel, routeModel, sessionModel, view);
+  controller.init();
+})();
+</script>
+</body>
+</html>
