@@ -1034,7 +1034,6 @@ class ShopController {
       this.cartModel.add(id); // optimistic: อัปเดตตะกร้าทันที
       this.render();
       this.view.pulseCart();
-      if (p) this.view.showToast('เพิ่ม "' + p.name + '" ลงตะกร้าแล้ว', { duration: 1800 });
     });
     this.view.bind('decreaseCart', (id) => { this.cartModel.decrease(id); this.render(); });
     this.view.bind('removeFromCart', (id) => {
