@@ -519,6 +519,11 @@ class ShopView {
     if (this.cartDrawerOverlay) this.cartDrawerOverlay.addEventListener('click', (e) => {
       if (e.target === this.cartDrawerOverlay) this.closeCartDrawer();
     });
+    if (this.cartbar) {
+      this.cartbar.style.cursor = 'pointer';
+      this.cartbar.setAttribute('title', 'เปิดตะกร้า');
+      this.cartbar.addEventListener('click', () => this.openCartDrawer());
+    }
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') this.closeCartDrawer();
     });
