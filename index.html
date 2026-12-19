@@ -130,6 +130,27 @@
       </div>
     </div>
   </footer>
+  <button class="cart-fab" id="cartFab" aria-label="เปิดตะกร้า" aria-haspopup="dialog">
+    <span class="cart-fab-icon" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 5h2l1.6 9.2a1 1 0 0 0 1 .8h7.9a1 1 0 0 0 1-.76L18 8H7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="18.5" r="1.25" fill="currentColor"/><circle cx="15.5" cy="18.5" r="1.25" fill="currentColor"/></svg>
+    </span>
+    <span class="cart-fab-text">ตะกร้า</span>
+    <span class="cart-fab-count" id="cartFabCount">0</span>
+  </button>
+
+  <div class="cart-drawer-overlay" id="cartDrawerOverlay" aria-hidden="true">
+    <div class="cart-drawer" role="dialog" aria-modal="true" aria-label="ตะกร้าสินค้า">
+      <div class="cart-drawer-head">
+        <div>
+          <p class="cart-drawer-kicker">รายการที่เลือก</p>
+          <h3 class="cart-drawer-title">ตะกร้าของคุณ</h3>
+        </div>
+        <button class="cart-drawer-close" id="cartDrawerClose" aria-label="ปิดตะกร้า">ปิด</button>
+      </div>
+      <div class="cart-drawer-body" id="cartDrawerBody"></div>
+    </div>
+  </div>
+
   <div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
 <script>
 /* =========================
@@ -440,7 +461,13 @@ class ShopView {
     this.cartbar = document.getElementById('cartbar');
     this.menuList = document.getElementById('menuList');
     this.infoText = document.getElementById('infoText');
+    this.cartFab = document.getElementById('cartFab');
+    this.cartFabCount = document.getElementById('cartFabCount');
+    this.cartDrawerOverlay = document.getElementById('cartDrawerOverlay');
+    this.cartDrawerBody = document.getElementById('cartDrawerBody');
+    this.cartDrawerClose = document.getElementById('cartDrawerClose');
     this.handlers = {};
+    this._bindCartDrawer();
   }
   bind(name, fn) { this.handlers[name] = fn; }
   _h(name, ...args) { if (typeof this.handlers[name] === 'function') return this.handlers[name](...args); }
@@ -474,10 +501,37 @@ class ShopView {
   }
 
   pulseCart() {
-    if (!this.cartbar) return;
-    this.cartbar.classList.remove('pulse');
-    void this.cartbar.offsetWidth;
-    this.cartbar.classList.add('pulse');
+    if (this.cartbar) {
+      this.cartbar.classList.remove('pulse');
+      void this.cartbar.offsetWidth;
+      this.cartbar.classList.add('pulse');
+    }
+    if (this.cartFab) {
+      this.cartFab.classList.remove('pulse');
+      void this.cartFab.offsetWidth;
+      this.cartFab.classList.add('pulse');
+    }
+  }
+
+  _bindCartDrawer() {
+    if (this.cartFab) this.cartFab.addEventListener('click', () => this.openCartDrawer());
+    if (this.cartDrawerClose) this.cartDrawerClose.addEventListener('click', () => this.closeCartDrawer());
+    if (this.cartDrawerOverlay) this.cartDrawerOverlay.addEventListener('click', (e) => {
+      if (e.target === this.cartDrawerOverlay) this.closeCartDrawer();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') this.closeCartDrawer();
+    });
+  }
+  openCartDrawer() {
+    if (!this.cartDrawerOverlay) return;
+    this.cartDrawerOverlay.classList.add('open');
+    this.cartDrawerOverlay.setAttribute('aria-hidden', 'false');
+  }
+  closeCartDrawer() {
+    if (!this.cartDrawerOverlay) return;
+    this.cartDrawerOverlay.classList.remove('open');
+    this.cartDrawerOverlay.setAttribute('aria-hidden', 'true');
   }
 
   setupPullToRefresh(onRefresh) {
@@ -545,6 +599,8 @@ class ShopView {
     const count = cart.getCount();
     const total = cart.getSubtotal();
     this.cartbar.innerHTML = 'ตะกร้า: <span>' + count + '</span> รายการ | รวม <span>' + this._money(total) + '</span> บาท';
+    if (this.cartFabCount) this.cartFabCount.textContent = String(count);
+    if (this.cartFab) this.cartFab.classList.toggle('has-items', count > 0);
   }
 
   renderMenu(activeCategory, page) {
@@ -574,9 +630,11 @@ class ShopView {
 
   renderCart(cart, session) {
     const items = cart.getItems();
+    const containers = [this.cartBox, this.cartDrawerBody].filter(Boolean);
     if (items.length === 0) {
-      this.cartBox.innerHTML = '<div class="cart-empty">ยังไม่มีสินค้าในตะกร้า</div>' +
+      const empty = '<div class="cart-empty">ยังไม่มีสินค้าในตะกร้า</div>' +
         '<div class="cart-sum"><div class="ship-note">ส่งฟรีเมื่อซื้อครบ 300 บาท</div></div>';
+      containers.forEach(c => c.innerHTML = empty);
       return;
     }
     let html = '';
@@ -603,7 +661,7 @@ class ShopView {
 
     html += '<div class="cart-sum">';
     html += '<div class="row"><span>รวมสินค้า</span><span>' + this._money(subtotal) + ' บาท</span></div>';
-    html += '<div class="row"><span>ค่าส่ง</span><span>' + (shipping === 0 ? '<span style="color:#1C7FA8;">ส่งฟรี</span>' : this._money(shipping) + ' บาท') + '</span></div>';
+    html += '<div class="row"><span>ค่าส่ง</span><span>' + (shipping === 0 ? '<span style="color:#1F66AE;font-weight:600;">ส่งฟรี</span>' : this._money(shipping) + ' บาท') + '</span></div>';
     html += '<div class="row total"><span>ยอดสุทธิ</span><span class="val">' + this._money(total) + ' บาท</span></div>';
     if (remain > 0) {
       html += '<div class="ship-note">ซื้ออีก ' + this._money(remain) + ' บาท ส่งฟรี</div>';
@@ -611,32 +669,34 @@ class ShopView {
       html += '<div class="ship-note free">ออเดอร์นี้ส่งฟรี!</div>';
     }
     const loggedIn = session.isLoggedIn();
-    html += '<button class="btn-order" id="goCheckoutBtn">' + (loggedIn ? 'ยืนยันสั่งซื้อ' : 'เข้าสู่ระบบเพื่อสั่งซื้อ') + '</button>';
+    html += '<button class="btn-order go-checkout-btn">' + (loggedIn ? 'ยืนยันสั่งซื้อ' : 'เข้าสู่ระบบเพื่อสั่งซื้อ') + '</button>';
     html += '</div>';
 
-    this.cartBox.innerHTML = html;
-    this.cartBox.querySelectorAll('[data-inc]').forEach(btn => btn.addEventListener('click', () => this._h('addToCart', parseInt(btn.getAttribute('data-inc'),10))));
-    this.cartBox.querySelectorAll('[data-dec]').forEach(btn => btn.addEventListener('click', () => this._h('decreaseCart', parseInt(btn.getAttribute('data-dec'),10))));
-    this.cartBox.querySelectorAll('[data-rem]').forEach(btn => btn.addEventListener('click', () => this._h('removeFromCart', parseInt(btn.getAttribute('data-rem'),10))));
-    const go = document.getElementById('goCheckoutBtn');
-    if (go) go.addEventListener('click', () => this._h('goCheckout'));
+    containers.forEach(root => {
+      root.innerHTML = html;
+      root.querySelectorAll('[data-inc]').forEach(btn => btn.addEventListener('click', () => this._h('addToCart', parseInt(btn.getAttribute('data-inc'),10))));
+      root.querySelectorAll('[data-dec]').forEach(btn => btn.addEventListener('click', () => this._h('decreaseCart', parseInt(btn.getAttribute('data-dec'),10))));
+      root.querySelectorAll('[data-rem]').forEach(btn => btn.addEventListener('click', () => this._h('removeFromCart', parseInt(btn.getAttribute('data-rem'),10))));
+      const go = root.querySelector('.go-checkout-btn');
+      if (go) go.addEventListener('click', () => { this.closeCartDrawer(); this._h('goCheckout'); });
 
-    // Swipe action: ปัดซ้ายบนรายการในตะกร้าเพื่อลบ (มี Undo toast)
-    this.cartBox.querySelectorAll('.cart-line').forEach(line => {
-      let sx=0, sy=0, dx=0, active=false;
-      line.style.transition = 'transform .15s ease, opacity .15s ease';
-      line.addEventListener('touchstart', (e)=>{ const t=e.touches[0]; sx=t.clientX; sy=t.clientY; dx=0; active=true; line.style.transition='none'; }, {passive:true});
-      line.addEventListener('touchmove', (e)=>{
-        if(!active) return; const t=e.touches[0]; dx=t.clientX-sx; const dy=Math.abs(t.clientY-sy);
-        if (Math.abs(dx) > dy && dx < 0) { line.style.transform = 'translateX(' + Math.max(dx,-90) + 'px)'; line.style.opacity = String(1 + dx/220); }
-      }, {passive:true});
-      line.addEventListener('touchend', ()=>{
-        if(!active) return; active=false; line.style.transition='transform .15s ease, opacity .15s ease';
-        if (dx < -70) {
-          const rem = line.querySelector('[data-rem]');
-          if (rem) { line.style.transform='translateX(-120px)'; line.style.opacity='0'; setTimeout(()=> this._h('removeFromCart', parseInt(rem.getAttribute('data-rem'),10)), 120); return; }
-        }
-        line.style.transform=''; line.style.opacity='';
+      // Swipe action: ปัดซ้ายบนรายการในตะกร้าเพื่อลบ (มี Undo toast)
+      root.querySelectorAll('.cart-line').forEach(line => {
+        let sx=0, sy=0, dx=0, active=false;
+        line.style.transition = 'transform .15s ease, opacity .15s ease';
+        line.addEventListener('touchstart', (e)=>{ const t=e.touches[0]; sx=t.clientX; sy=t.clientY; dx=0; active=true; line.style.transition='none'; }, {passive:true});
+        line.addEventListener('touchmove', (e)=>{
+          if(!active) return; const t=e.touches[0]; dx=t.clientX-sx; const dy=Math.abs(t.clientY-sy);
+          if (Math.abs(dx) > dy && dx < 0) { line.style.transform = 'translateX(' + Math.max(dx,-90) + 'px)'; line.style.opacity = String(1 + dx/220); }
+        }, {passive:true});
+        line.addEventListener('touchend', ()=>{
+          if(!active) return; active=false; line.style.transition='transform .15s ease, opacity .15s ease';
+          if (dx < -70) {
+            const rem = line.querySelector('[data-rem]');
+            if (rem) { line.style.transform='translateX(-120px)'; line.style.opacity='0'; setTimeout(()=> this._h('removeFromCart', parseInt(rem.getAttribute('data-rem'),10)), 120); return; }
+          }
+          line.style.transform=''; line.style.opacity='';
+        });
       });
     });
   }
